@@ -1,0 +1,930 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --bg:#0a0c0a; --bg2:#0f120f; --panel:#111511; --panel2:#0d100d;
+    --border:#2a3d2a; --border2:#1e2e1e;
+    --olive:#6b7c3e; --olive2:#8a9f50; --olive3:#adb86a;
+    --amber:#d4891a; --amber2:#f0a830;
+    --red2:#c0392b; --green2:#27ae60;
+    --text:#c8d4b8; --text2:#8a9a7a; --text3:#5a6a4a; --dim:#3a4a3a;
+    --glow-g:0 0 12px rgba(107,124,62,0.5);
+    --glow-a:0 0 12px rgba(212,137,26,0.5);
+    --tr:280ms cubic-bezier(0.32,0.72,0,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  .guide-wrap {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .guide-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(107,124,62,0.025) 40px, rgba(107,124,62,0.025) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(107,124,62,0.025) 40px, rgba(107,124,62,0.025) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .guide-wrap > * { position: relative; z-index: 1; }
+
+  /* HEADER */
+  .g-header {
+    background: linear-gradient(180deg, #0f120f 0%, #0a0c0a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .g-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--olive3);
+    text-shadow: var(--glow-g);
+  }
+
+  .g-logo span { color: var(--amber2); text-shadow: var(--glow-a); }
+
+  .g-meta {
+    text-align: right;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    line-height: 1.8;
+  }
+
+  .g-meta .h { color: var(--olive3); }
+
+  .g-tagline {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 8px 24px;
+    background: rgba(107,124,62,0.06);
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .g-tagline span { color: var(--olive2); }
+
+  /* NAV PILLS */
+  .g-nav {
+    display: flex;
+    gap: 0;
+    background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .g-nav button {
+    padding: 10px 20px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border2);
+    border-bottom: 2px solid transparent;
+    color: var(--text3);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .gdot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--dim);
+    transition: all 0.2s;
+  }
+
+  .g-nav button:hover { color: var(--text); background: rgba(107,124,62,0.05); }
+  .g-nav button.active { color: var(--olive3); border-bottom-color: var(--olive); background: rgba(107,124,62,0.08); }
+  .g-nav button.active .gdot { background: var(--olive3); box-shadow: 0 0 5px var(--olive3); }
+  .g-nav button.adv.active { color: var(--amber2); border-bottom-color: var(--amber); background: rgba(212,137,26,0.08); }
+  .g-nav button.adv.active .gdot { background: var(--amber2); box-shadow: 0 0 5px var(--amber2); }
+
+  /* SECTIONS */
+  .g-section { display: none; padding: 20px 22px 28px; }
+  .g-section.active { display: block; animation: fadeUp 0.3s ease; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* SECTION HEADER */
+  .s-hd {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .s-hd h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--olive3);
+    letter-spacing: 0.08em;
+    text-shadow: var(--glow-g);
+  }
+
+  .s-hd h2.a { color: var(--amber2); text-shadow: var(--glow-a); }
+
+  .s-cls {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.25em;
+    color: var(--red2);
+    padding: 2px 8px;
+    border: 1px solid var(--red2);
+    background: rgba(192,57,43,0.15);
+  }
+
+  /* CARD GRID */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: linear-gradient(135deg, var(--panel) 0%, var(--panel2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: all var(--tr);
+    padding: 0;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--olive), transparent);
+  }
+
+  .card.adv::before { background: linear-gradient(90deg, var(--amber), transparent); }
+
+  .card:hover {
+    border-color: var(--olive);
+    box-shadow: 0 8px 28px rgba(107,124,62,0.12);
+    transform: translateY(-2px);
+  }
+
+  .card.adv:hover { border-color: var(--amber); box-shadow: 0 8px 28px rgba(212,137,26,0.12); }
+
+  .card-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border2);
+    background: var(--panel2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-head .ct {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--olive3);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-head .ct.a { color: var(--amber2); }
+
+  .card-head .tag {
+    font-size: 7px;
+    letter-spacing: 0.18em;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .card-body { padding: 12px; }
+
+  .step {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(42,61,42,0.3);
+  }
+
+  .step:last-child { border-bottom: none; }
+
+  .step-n {
+    font-family: 'Orbitron', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--olive);
+    padding-top: 1px;
+  }
+
+  .step-n.a { color: var(--amber); }
+
+  .step-t {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .step-t .sub {
+    display: block;
+    font-size: 9px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* SPECIFICITY BLOCKS */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .spec-block {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    padding: 12px 14px;
+    border-radius: 8px;
+  }
+
+  .spec-block .sbl {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--olive2);
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .spec-block .sbl.a { color: var(--amber2); }
+  .spec-block .sbl::before { content: '▶'; font-size: 7px; color: var(--olive); }
+  .spec-block .sbl.a::before { color: var(--amber); }
+
+  .spec-block ul { list-style: none; }
+
+  .spec-block ul li {
+    font-size: 10px;
+    color: var(--text2);
+    padding: 3px 0;
+    border-bottom: 1px dashed rgba(42,61,42,0.3);
+    display: flex;
+    gap: 6px;
+    line-height: 1.4;
+  }
+
+  .spec-block ul li:last-child { border-bottom: none; }
+  .spec-block ul li::before { content: '›'; color: var(--olive3); flex-shrink: 0; }
+  .spec-block ul li.a::before { color: var(--amber2); }
+
+  /* STATION TABLE */
+  .station-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+    margin-bottom: 14px;
+  }
+
+  .station-tbl th {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--olive);
+    background: var(--panel2);
+    text-align: left;
+  }
+
+  .station-tbl td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border2);
+    color: var(--text);
+  }
+
+  .station-tbl td .snum {
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--amber2);
+    margin-right: 6px;
+  }
+
+  .station-tbl td .sname { color: var(--olive3); }
+
+  /* LEGEND PILLS */
+  .legend {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .lpill {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text3);
+    padding: 3px 8px;
+    border: 1px solid var(--border2);
+    background: var(--panel2);
+    border-radius: 4px;
+  }
+
+  .lpill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  /* CONSTRAINT BADGE SYSTEM */
+  .badge-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    padding: 3px 8px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+
+  .badge.fail { color: var(--red2); border-color: var(--red2); background: rgba(192,57,43,0.1); }
+  .badge.warn { color: var(--amber2); border-color: var(--amber); background: rgba(212,137,26,0.08); }
+  .badge.ok   { color: var(--green2); border-color: var(--green2); background: rgba(39,174,96,0.08); }
+  .badge.fix  { color: var(--text3); border-color: var(--dim); background: rgba(42,61,42,0.12); }
+
+  /* KPI PREVIEW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-box {
+    background: linear-gradient(135deg, var(--panel2) 0%, var(--panel) 100%);
+    border-left: 3px solid var(--olive);
+    padding: 12px 14px;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-box:nth-child(3n) { border-left-color: var(--amber); }
+  .kpi-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--olive), transparent);
+    opacity: 0.5;
+  }
+  .kpi-box:nth-child(3n)::before { background: linear-gradient(90deg, var(--amber), transparent); }
+
+  .kval {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--olive3);
+    line-height: 1;
+    text-shadow: 0 0 8px rgba(107,124,62,0.3);
+  }
+
+  .kval.a { color: var(--amber2); text-shadow: 0 0 8px rgba(212,137,26,0.3); }
+
+  .klabel {
+    font-size: 8px;
+    color: var(--text3);
+    margin-top: 4px;
+    letter-spacing: 0.12em;
+  }
+
+  /* HIGHLIGHT BOX */
+  .hbox {
+    border: 1px solid rgba(212,137,26,0.3);
+    border-left: 3px solid var(--amber);
+    background: rgba(212,137,26,0.06);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 4px;
+  }
+
+  .hbox .ht {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--amber2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .hbox p {
+    font-size: 10px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* SEPARATOR */
+  .sep {
+    font-size: 8px;
+    letter-spacing: 0.25em;
+    color: var(--olive2);
+    text-transform: uppercase;
+    padding: 7px 0 3px;
+    border-bottom: 1px solid var(--border2);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .sep::before { content: '▶'; font-size: 7px; color: var(--olive); }
+  .sep.a { color: var(--amber2); }
+  .sep.a::before { color: var(--amber); }
+
+  /* TS DIAGRAM MINI ILLUSTRATION */
+  .ts-mini {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 14px;
+    font-size: 9px;
+    color: var(--text3);
+  }
+
+  /* FOOTER */
+  .g-footer {
+    border-top: 1px solid var(--border);
+    background: var(--panel2);
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .g-footer .fl {
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+  }
+
+  .g-footer .fl span { color: var(--olive3); }
+
+  .led {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--olive3);
+    box-shadow: 0 0 5px var(--olive3);
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+</style>
+
+<div class="guide-wrap">
+
+  <!-- HEADER -->
+  <div class="g-header">
+    <div>
+      <div class="g-logo">THRUST<span>LAB</span> <span style="font-size:12px;color:var(--text3);letter-spacing:0.1em">MK.II</span></div>
+      <div style="font-size:8px;color:var(--text3);letter-spacing:0.2em;margin-top:3px">PROPULSION ANALYSIS SYSTEM // USAGE GUIDE</div>
+    </div>
+    <div class="g-meta">
+      <div class="h">REV 2025.05</div>
+      <div>MULTI-ENGINE // REAL-GAS // NASA-POLY</div>
+      <div>SINGLE FILE // ZERO BACKEND</div>
+    </div>
+  </div>
+
+  <div class="g-tagline">
+    CLASSIFIED: <span>THERMODYNAMIC INTELLIGENCE PLATFORM</span> — BABU CH.7 COMPLIANT // TWO ANALYSIS MODES
+  </div>
+
+  <!-- NAV -->
+  <div class="g-nav">
+    <button class="active" onclick="switchTab('overview')"><span class="gdot"></span>Overview</button>
+    <button onclick="switchTab('std')"><span class="gdot"></span>STD Analysis</button>
+    <button class="adv" onclick="switchTab('adv')"><span class="gdot"></span>Advanced Intel</button>
+    <button onclick="switchTab('sweep')"><span class="gdot"></span>Param Sweep</button>
+    <button onclick="switchTab('project')"><span class="gdot"></span>Projects</button>
+    <button onclick="switchTab('validate')"><span class="gdot"></span>Validation</button>
+  </div>
+
+  <!-- SECTION: OVERVIEW -->
+  <div class="g-section active" id="sec-overview">
+    <div class="s-hd">
+      <div>
+        <h2>SYSTEM OVERVIEW</h2>
+        <div style="font-size:9px;color:var(--text3);margin-top:2px;letter-spacing:0.08em">ARCHITECTURE — CAPABILITIES — NAVIGATION</div>
+      </div>
+      <div class="s-cls">USAGE GUIDE</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="kval">5</div><div class="klabel">Engine Solvers</div></div>
+      <div class="kpi-box"><div class="kval">2</div><div class="klabel">Analysis Modes</div></div>
+      <div class="kpi-box"><div class="kval a">NASA</div><div class="klabel">Real-Gas Polys</div></div>
+    </div>
+
+    <div class="sep">Two primary modes</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="ct"><span style="width:7px;height:7px;border-radius:50%;background:var(--olive3);box-shadow:0 0 5px var(--olive3);display:inline-block"></span>STD Analysis</div>
+          <div class="tag">Tab 1</div>
+        </div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">01</div><div class="step-t">Select engine type from the horizontal engine selector bar<span class="sub">5 types: Ideal TJ, Real TJ, +AB, Ideal TF, Twin-Spool TF</span></div></div>
+          <div class="step"><div class="step-n">02</div><div class="step-t">Enter flight conditions + engine parameters<span class="sub">Altitude, Mach, πc, T₀₄, BPR, efficiencies, etc.</span></div></div>
+          <div class="step"><div class="step-n">03</div><div class="step-t">Click SOLVE to run the cycle<span class="sub">Station table, KPI bar, T-s diagram rendered</span></div></div>
+          <div class="step"><div class="step-n">04</div><div class="step-t">Hover T-s diagram for per-station tooltips<span class="sub">T, P, entropy, Cp, γ at each thermodynamic station</span></div></div>
+        </div>
+      </div>
+
+      <div class="card adv">
+        <div class="card-head">
+          <div class="ct a"><span style="width:7px;height:7px;border-radius:50%;background:var(--amber2);box-shadow:0 0 5px var(--amber2);display:inline-block"></span>Advanced Intel</div>
+          <div class="tag">Tab 2</div>
+        </div>
+        <div class="card-body">
+          <div class="step"><div class="step-n a">01</div><div class="step-t">Uses NASA 7-coefficient polynomials for Cp(T,FAR)<span class="sub">McBride & Gordon TM-2002-211556 — real-gas, not fixed γ</span></div></div>
+          <div class="step"><div class="step-n a">02</div><div class="step-t">Set polytropic efficiencies + cooling bleed ε<span class="sub">Stage-correct multi-stage polytropic vs. Babu isentropic</span></div></div>
+          <div class="step"><div class="step-n a">03</div><div class="step-t">Live Cp/γ display updates as you type T₀₄ or Ta<span class="sub">Displays real-gas properties for Cold/Hot/Mix zones</span></div></div>
+          <div class="step"><div class="step-n a">04</div><div class="step-t">Hit COMPARE WITH BABU to see per-quantity deviation %<span class="sub">Explains exactly which assumption caused each delta</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hbox">
+      <div class="ht">⚡ Design Lineage</div>
+      <p>Built from <strong style="color:var(--olive3)">Babu's Propulsion Systems</strong> Ch. 7 textbook framework, expanded with real-gas NASA polynomial thermodynamics, a live constraint validation system, parametric sweep visualization, multi-config project management, and premium military-grade dark UI. All computation is client-side — zero backend, hostable on GitHub Pages.</p>
+    </div>
+
+    <div class="sep">Engine Types Available</div>
+    <table class="station-tbl">
+      <thead><tr><th>Engine</th><th>Mode</th><th>Key Extras</th></tr></thead>
+      <tbody>
+        <tr><td><span class="snum">1</span><span class="sname">Ideal Turbojet</span></td><td style="color:var(--olive3)">STD</td><td style="color:var(--text2)">M∞, πc, T₀₄ → F/ṁ, TSFC, ηth, ηp</td></tr>
+        <tr><td><span class="snum">2</span><span class="sname">Real Turbojet</span></td><td style="color:var(--olive3)">STD</td><td style="color:var(--text2)">All efficiencies, station-by-station T, P</td></tr>
+        <tr><td><span class="snum">3</span><span class="sname">Afterburner TJ</span></td><td style="color:var(--olive3)">STD</td><td style="color:var(--text2)">T₀₅ AB temp, computes F/ṁ with AB lit</td></tr>
+        <tr><td><span class="snum">4</span><span class="sname">Ideal Turbofan</span></td><td style="color:var(--olive3)">STD</td><td style="color:var(--text2)">BPR + FPR, core+fan combined F/ṁ</td></tr>
+        <tr><td><span class="snum">5</span><span class="sname">Twin-Spool TF</span></td><td style="color:var(--amber2)">STD+ADV</td><td style="color:var(--text2)">HP/LP split, real-gas NASA polys, cooling bleed</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION: STD ANALYSIS -->
+  <div class="g-section" id="sec-std">
+    <div class="s-hd">
+      <h2>STD ANALYSIS — OPERATING GUIDE</h2>
+      <div class="s-cls">MODE: STD</div>
+    </div>
+
+    <div class="sep">Input Fields & Controls</div>
+
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="sbl">Flight Conditions</div>
+        <ul>
+          <li>Altitude h [m] — ISA model auto-computes Ta, Pa if you use ISA</li>
+          <li>Mach Ma — valid 0 to ~3; subsonic + low supersonic</li>
+          <li>Ta [K] + Pa [kPa] — overrideable manually</li>
+          <li>Mass flow ṁ [kg/s] — scales absolute thrust (F), not specific</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="sbl">Engine Parameters</div>
+        <ul>
+          <li>πc — Compressor pressure ratio (>1 required)</li>
+          <li>T₀₄ [K] — Turbine inlet temperature, upper bound blade life</li>
+          <li>BPR — Bypass Ratio (turbofans only)</li>
+          <li>FPR — Fan Pressure Ratio (turbofans only)</li>
+          <li>η values — Intake, fan, compressor, turbine, nozzle, burner</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sep">T-s Diagram Specifics</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-head"><div class="ct">Diagram Overlays</div><div class="tag">Checkboxes</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">A</div><div class="step-t">Isobars — constant-pressure lines, toggle with "ISO" checkbox<span class="sub">Each isobar labeled in kPa at right edge</span></div></div>
+          <div class="step"><div class="step-n">B</div><div class="step-t">Stagnation points — toggleable stagnation state overlay<span class="sub">Amber dots + dashed connectors to static stations</span></div></div>
+          <div class="step"><div class="step-n">C</div><div class="step-t">Station labels — toggle station numbers on/off<span class="sub">Numbered per Babu convention: a,1,2,3,4,5,6,e</span></div></div>
+          <div class="step"><div class="step-n">D</div><div class="step-t">Hover any point — tooltip shows T, P, s, Cp, γ, FAR<span class="sub">Proximity detection radius ~17px from station dot</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="ct">Entropy Axis Physics</div><div class="tag">Real Computation</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">01</div><div class="step-t">STD mode: Δs = Cp·ln(T₂/T₁) − R·ln(P₂/P₁)<span class="sub">Calorically perfect gas, referenced to station a</span></div></div>
+          <div class="step"><div class="step-n">02</div><div class="step-t">Core cycle path in Amber (#d4891a)<span class="sub">Stations a → 1 → 2 → 3 → 4 → 5 → 6 → e</span></div></div>
+          <div class="step"><div class="step-n">03</div><div class="step-t">Fan stream in Olive (#adb86a)<span class="sub">Stations 2 → eC (bypass nozzle exit)</span></div></div>
+          <div class="step"><div class="step-n">04</div><div class="step-t">Station dots: filled colored circle + dark center hole<span class="sub">Hover nearest dot for full state data popup</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sep">Output Interpretation</div>
+
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="kval">F/ṁ</div><div class="klabel">Specific Thrust [N·s/kg]</div></div>
+      <div class="kpi-box"><div class="kval">TSFC</div><div class="klabel">Thrust Specific Fuel Consumption [mg/N·s]</div></div>
+      <div class="kpi-box"><div class="kval a">η_o</div><div class="klabel">Overall Efficiency [%]</div></div>
+    </div>
+
+    <div class="hbox">
+      <div class="ht">⚙ Gas Properties Modal</div>
+      <p>The GAS button opens the gas properties modal. Default is <strong style="color:var(--olive3)">Two-Region (Babu)</strong>: γ_cold=1.40 / Cp=1.005 for stations a–3, γ_hot=1.333 / Cp=1.148 for stations 4–9. You can switch to Single (uniform γ) or Variable Cp(T) mode. Changes take effect immediately on next SOLVE.</p>
+    </div>
+  </div>
+
+  <!-- SECTION: ADV -->
+  <div class="g-section" id="sec-adv">
+    <div class="s-hd">
+      <h2 class="a">ADVANCED INTEL — REAL-GAS ENGINE</h2>
+      <div class="s-cls">MODE: ADV</div>
+    </div>
+
+    <div class="hbox">
+      <div class="ht">What makes ADV fundamentally different</div>
+      <p>Unlike STD mode which uses fixed γ values, ADV computes Cp(T, FAR) and γ(T, FAR) at every station using <strong style="color:var(--amber2)">NASA 7-coefficient polynomials</strong>. FAR (fuel-to-air ratio) is derived from an energy balance, not assumed. Polytropic efficiency replaces isentropic efficiency for thermodynamically correct multi-stage compression/expansion. Turbine cooling bleed is modeled with hot-cold mixing at station 5.</p>
+    </div>
+
+    <div class="sep a">ADV-Only Input Fields</div>
+
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="sbl a">Polytropic Efficiencies</div>
+        <ul>
+          <li class="a">η_fan (polytropic) — stage-correct fan efficiency; replaces isentropic</li>
+          <li class="a">η_c (polytropic) — multi-stage compressor, not overall isentropic</li>
+          <li class="a">η_t (polytropic) — turbine polytropic; differs from Babu's η_t by T-ratio factor</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="sbl a">Turbine Cooling + FAR</div>
+        <ul>
+          <li class="a">Cooling bleed ε — fraction of compressor exit flow used for turbine cooling</li>
+          <li class="a">FAR auto-computed from ṁ_fuel = Cp_h(T₀₄−T₀₃)·ṁ / H_fuel</li>
+          <li class="a">ΔPb — combustor total pressure drop fraction</li>
+          <li class="a">Real mixture: γ(T, FAR) derived from Cp using R(FAR) = R_air·(1+FAR)/(1+σ·FAR)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sep a">ADV T-s Diagram — Extra Detail</div>
+
+    <div class="card">
+      <div class="card-head"><div class="ct a">ADV T-s: Real-Gas Entropy Axis</div><div class="tag">NASA Computation</div></div>
+      <div class="card-body">
+        <div class="step"><div class="step-n a">01</div><div class="step-t">Entropy: s = NASA·s°(T,FAR) − R(FAR)·ln(P/P_ref)<span class="sub">Physically rigorous — not calorically perfect approximation</span></div></div>
+        <div class="step"><div class="step-n a">02</div><div class="step-t">The combustion segment (sta 3→4) is drawn with FAR interpolation<span class="sub">32 intermediate points, FAR varies linearly across the combustor</span></div></div>
+        <div class="step"><div class="step-n a">03</div><div class="step-t">Live Cp/γ readout above inputs updates on every keystroke<span class="sub">Shows Cold-zone Cp, Hot-zone Cp, γ at T₀₄, γ at Ta</span></div></div>
+        <div class="step"><div class="step-n a">04</div><div class="step-t">Tooltip shows γ(T,FAR) and Cp(T,FAR) per station<span class="sub">Reveals how real-gas properties differ at each station vs. fixed γ</span></div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="sep a">Compare With Babu Button</div>
+      <div class="spec-block">
+        <div class="sbl a">What the comparison shows</div>
+        <ul>
+          <li class="a">Side-by-side: ADV result vs. STD result at identical inputs</li>
+          <li class="a">Δ% highlighted green (ADV lower) or red (ADV higher) per quantity</li>
+          <li class="a">Explains which Babu assumption caused each delta (fixed γ, isentropic vs polytropic, no cooling)</li>
+          <li class="a">Post-comparison validation panel shows FAR sanity, stoichiometry, efficiency plausibility</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: SWEEP -->
+  <div class="g-section" id="sec-sweep">
+    <div class="s-hd">
+      <h2>PARAMETRIC SWEEP — OPERATING GUIDE</h2>
+      <div class="s-cls">MODULE: SWEEP</div>
+    </div>
+
+    <div class="hbox">
+      <div class="ht">What Parametric Sweep Does</div>
+      <p>Varies one input parameter across a user-defined range while holding all other inputs at their current values. Plots a selected output metric (F/ṁ, TSFC, ηth, ηp, ηo, etc.) against the swept variable. Chart is fixed at 240px height — does not reflow the layout.</p>
+    </div>
+
+    <div class="sep">Operating the Sweep Panel</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-head"><div class="ct">Setup Steps</div><div class="tag">Before Sweeping</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">01</div><div class="step-t">Select engine in STD tab first<span class="sub">Sweep uses the active engine + current inputs as baseline</span></div></div>
+          <div class="step"><div class="step-n">02</div><div class="step-t">Choose VARY parameter from dropdown<span class="sub">Ma, Ta, πc, T₀₄, BPR, FPR, η_c, η_t, η_n, η_b, ΔPb...</span></div></div>
+          <div class="step"><div class="step-n">03</div><div class="step-t">Set MIN and MAX range values<span class="sub">Defaults are physics-sensible per parameter (e.g. πc: 1→40)</span></div></div>
+          <div class="step"><div class="step-n">04</div><div class="step-t">Choose OUTPUT metric to plot on Y axis<span class="sub">F/ṁ, TSFC, ηth, ηp, ηo, F_total available</span></div></div>
+          <div class="step"><div class="step-n">05</div><div class="step-t">Click RUN SWEEP — results appear in fixed chart below<span class="sub">Status: READY → RUNNING → OK (or FAILED with alert)</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="ct">Bug Fixed: this-context</div><div class="tag">Specificity</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">⚠</div><div class="step-t">Afterburner TJ sweep was silently failing<span class="sub">afterburnerTurbojet() calls this.realTurbojet() internally</span></div></div>
+          <div class="step"><div class="step-n">✓</div><div class="step-t">Fixed: solver now called as SOL[solverName](inp)<span class="sub">Preserves SOL as receiver → this context intact → AB sweep works</span></div></div>
+          <div class="step"><div class="step-n">⚠</div><div class="step-t">r[out]||0 was killing valid zero outputs<span class="sub">η_o = 0 at Ma=0 is mathematically correct, not an error</span></div></div>
+          <div class="step"><div class="step-n">✓</div><div class="step-t">Fixed: isFinite() guard instead of falsy check<span class="sub">Only skips NaN/Infinity, never clobbers valid zero</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sep">Chart Behavior</div>
+    <div class="spec-block">
+      <div class="sbl">Chart.js Specifics</div>
+      <ul>
+        <li>X axis type: 'linear' — numeric scale, not category labels</li>
+        <li>Chart canvas locked via position:absolute inside fixed-height #pChartWrap (240px)</li>
+        <li>Grid colors calibrated for dark theme: rgba(107,124,62,0.35) visible on #0a0c0a bg</li>
+        <li>Tick labels: #adb86a (olive-green), dataset line width 2.5px for visibility</li>
+        <li>On failure: detailed alert with engine, variable, range, output, and first errors listed</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION: PROJECT -->
+  <div class="g-section" id="sec-project">
+    <div class="s-hd">
+      <h2>PROJECT MANAGEMENT</h2>
+      <div class="s-cls">MODULE: PROJECT</div>
+    </div>
+
+    <div class="sep">Multi-Config Workflow</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-head"><div class="ct">Saving Configs</div><div class="tag">localStorage</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">01</div><div class="step-t">Name your config in the project name field<span class="sub">Orbitron monospace input at top of project bar</span></div></div>
+          <div class="step"><div class="step-n">02</div><div class="step-t">Click SAVE CONFIG — appears in config card grid<span class="sub">Card shows engine type, key KPIs, mini T-s thumbnail</span></div></div>
+          <div class="step"><div class="step-n">03</div><div class="step-t">Switch between 1/2/3/4 column layout via toggle<span class="sub">LAYOUT buttons at top: 1-col through 4-col views</span></div></div>
+          <div class="step"><div class="step-n">04</div><div class="step-t">Click LOAD on any saved card to restore inputs<span class="sub">Instantly populates STD tab with that config's values</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="ct">Comparison Mode</div><div class="tag">Side by Side</div></div>
+        <div class="card-body">
+          <div class="step"><div class="step-n">01</div><div class="step-t">Select two configs using CMP button on each card<span class="sub">Active config card highlighted with olive border</span></div></div>
+          <div class="step"><div class="step-n">02</div><div class="step-t">Comparison table shows Δ% for every metric<span class="sub">Green = improvement (up or down per metric semantics)</span></div></div>
+          <div class="step"><div class="step-n">03</div><div class="step-t">Overlaid T-s shows both cycles on same canvas<span class="sub">Color-coded per config for easy visual diff</span></div></div>
+          <div class="step"><div class="step-n">04</div><div class="step-t">Export / Import via JSON for sharing configs<span class="sub">File download/upload — works cross-browser, offline</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: VALIDATION -->
+  <div class="g-section" id="sec-validate">
+    <div class="s-hd">
+      <h2>CONSTRAINT VALIDATION SYSTEM</h2>
+      <div class="s-cls">MODULE: VALIDATE</div>
+    </div>
+
+    <div class="hbox">
+      <div class="ht">Live constraint-to-problem mapping</div>
+      <p>Every input is validated against physical laws in real-time. Issues are classified into four severity levels and displayed in a collapsible panel above the solve button. Hard failures block the solver — you must fix them before computing. Each issue shows: what failed, why it failed, and which physical law was violated.</p>
+    </div>
+
+    <div class="sep">Severity Levels</div>
+
+    <div class="badge-row">
+      <div class="badge fail">✗ HARD_FAIL — blocks solve</div>
+      <div class="badge warn">⚠ WARNING — allowed but flagged</div>
+      <div class="badge ok">✓ INFO — note only</div>
+      <div class="badge fix">↻ AUTO_FIX — system corrected</div>
+    </div>
+
+    <div class="sep">What Gets Validated</div>
+
+    <div class="spec-grid">
+      <div class="spec-block">
+        <div class="sbl">STD Constraints</div>
+        <ul>
+          <li>Mach: negative, >3 supersonic, >5 scramjet regime</li>
+          <li>Ta: below Jet-A freeze, above NASA polynomial range</li>
+          <li>T₀₄: below flame temp, above blade limit (1900K), dissociation onset</li>
+          <li>πc, FPR: < 1 (turbine direction), extreme values flagged</li>
+          <li>η values: ≤0 (2nd Law), >1 (1st Law), < 0.5 (unrealistic)</li>
+          <li>BPR: negative, beyond nacelle feasibility</li>
+          <li>ΔPb: negative (pump behavior), excessive loss (>0.1)</li>
+        </ul>
+      </div>
+      <div class="spec-block">
+        <div class="sbl a">ADV Constraints</div>
+        <ul>
+          <li class="a">Cooling bleed ε: negative, >40% (cycle collapse), mismatch with T₀₄</li>
+          <li class="a">Polytropic η: exceeds best-ever manufactured machines</li>
+          <li class="a">ISA cross-check: user Ta/Pa vs ISA at stated altitude</li>
+          <li class="a">Post-solve: specific thrust range, TSFC sanity, FAR stoichiometry</li>
+          <li class="a">Compressor Tr confirmation: T₀₃ > T₀₂ verified</li>
+          <li class="a">Turbine Tr confirmation: T₀₄ > T₀₅ verified (energy extracted)</li>
+          <li class="a">Overall efficiency plausibility: ηo in 0–0.7 range</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sep">Live Field Coloring</div>
+    <div class="spec-block">
+      <div class="sbl">Color Classes on Inputs</div>
+      <ul>
+        <li>v-fail class (red border + red text + glow): HARD_FAIL condition detected</li>
+        <li>v-warn class (amber border + amber glow): WARNING condition detected</li>
+        <li>v-ok class (green border): value within normal operating range</li>
+        <li>Colors update on 'input' event — live, no solve required</li>
+        <li>Validation panel summary shows fail/warn/info counts with Orbitron numbers</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="g-footer">
+    <div class="fl"><span class="led"></span> SYSTEM: <span>NOMINAL</span></div>
+    <div class="fl">THRUSTLAB MK.II // REV 2025.05 // BABU CH.7 COMPLIANT</div>
+    <div class="fl">SINGLE FILE // CHART.JS 4.4.0 // NASA-POLY REAL-GAS</div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.g-nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.g-section').forEach(s => s.classList.remove('active'));
+  const tabMap = { overview: 0, std: 1, adv: 2, sweep: 3, project: 4, validate: 5 };
+  document.querySelectorAll('.g-nav button')[tabMap[id]].classList.add('active');
+  document.getElementById('sec-' + id).classList.add('active');
+}
+</script>

@@ -1,0 +1,759 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --bg:#0a0c0a; --bg2:#0f120f; --panel:#111511; --panel2:#0d100d;
+    --border:#2a3d2a; --border2:#1e2e1e;
+    --olive:#6b7c3e; --olive2:#8a9f50; --olive3:#adb86a;
+    --amber:#d4891a; --amber2:#f0a830;
+    --red2:#c0392b; --green2:#27ae60;
+    --text:#c8d4b8; --text2:#8a9a7a; --text3:#5a6a4a; --dim:#3a4a3a;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+
+  .wrap {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .wrap::before {
+    content:'';
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(107,124,62,0.022) 40px,rgba(107,124,62,0.022) 41px),
+      repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(107,124,62,0.022) 40px,rgba(107,124,62,0.022) 41px);
+    pointer-events:none; z-index:0;
+  }
+
+  .hdr {
+    background: linear-gradient(180deg,#0f120f,#0a0c0a);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; z-index: 1;
+  }
+
+  .hdr-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 900;
+    color: var(--olive3);
+    letter-spacing: 0.14em;
+    text-shadow: 0 0 10px rgba(107,124,62,0.5);
+  }
+  .hdr-title span { color: var(--amber2); text-shadow: 0 0 10px rgba(212,137,26,0.5); }
+  .hdr-sub { font-size: 8px; letter-spacing: 0.2em; color: var(--text3); margin-top: 2px; }
+
+  .hdr-meta { text-align:right; font-size: 8px; letter-spacing: 0.15em; color: var(--text3); line-height: 1.8; }
+
+  /* ENGINE TABS */
+  .eng-nav {
+    display: flex; background: var(--panel2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; position: relative; z-index: 1;
+  }
+
+  .eng-nav button {
+    padding: 9px 16px;
+    background: transparent;
+    border: none; border-right: 1px solid var(--border2); border-bottom: 2px solid transparent;
+    color: var(--text3);
+    font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .eng-nav button:hover { color: var(--text); background: rgba(107,124,62,0.05); }
+  .eng-nav button.active { color: var(--olive3); border-bottom-color: var(--olive); background: rgba(107,124,62,0.08); }
+
+  /* PANELS */
+  .eng-panel { display: none; position: relative; z-index: 1; }
+  .eng-panel.active { display: block; animation: fUp 0.28s ease; }
+  @keyframes fUp { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+
+  /* SVG container */
+  .svg-wrap {
+    padding: 16px 20px 0;
+    background: var(--bg);
+  }
+
+  svg.eng { width: 100%; display: block; }
+
+  /* LEGEND + STATS */
+  .eng-info {
+    padding: 14px 20px 18px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+    border-top: 1px solid var(--border2);
+    margin-top: 12px;
+  }
+
+  .eng-desc {
+    font-size: 10px; color: var(--text2); line-height: 1.6;
+  }
+
+  .eng-desc strong { color: var(--olive3); font-style: normal; }
+  .eng-desc .adv-label { color: var(--amber2); }
+
+  .eng-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px;
+    flex-shrink: 0;
+  }
+
+  .estat { text-align: right; }
+  .estat .sv {
+    font-family: 'Orbitron', monospace; font-size: 12px; font-weight: 700;
+    color: var(--olive3); line-height: 1;
+  }
+  .estat .sv.a { color: var(--amber2); }
+  .estat .sl { font-size: 7px; color: var(--text3); letter-spacing: 0.1em; margin-top: 2px; }
+
+  /* LEGEND ROW */
+  .legend-row {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    padding: 8px 20px;
+    border-top: 1px solid var(--border2);
+    background: var(--panel2);
+  }
+
+  .lpill {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 8px; letter-spacing: 0.1em; color: var(--text3);
+  }
+
+  .lline { width: 18px; height: 2px; }
+</style>
+
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <div class="hdr-title">THRUST<span>LAB</span> // ENGINE SCHEMATICS</div>
+      <div class="hdr-sub">STATION-LABELED CROSS-SECTIONS // BABU CH.7 CONVENTION</div>
+    </div>
+    <div class="hdr-meta">
+      <div style="color:var(--olive3)">5 ENGINE TYPES</div>
+      <div>STATION: a · 1 · 2 · 3 · 4 · 5 · 6 · e</div>
+    </div>
+  </div>
+
+  <div class="eng-nav">
+    <button class="active" onclick="showEng(0)">1 · Ideal Turbojet</button>
+    <button onclick="showEng(1)">2 · Real Turbojet</button>
+    <button onclick="showEng(2)">3 · Afterburner TJ</button>
+    <button onclick="showEng(3)">4 · Ideal Turbofan</button>
+    <button onclick="showEng(4)">5 · Twin-Spool TF</button>
+  </div>
+
+  <!-- ENGINE 1: Ideal Turbojet -->
+  <div class="eng-panel active" id="ep0">
+    <div class="svg-wrap">
+      <svg class="eng" viewBox="0 0 760 220">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#6b7c3e" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr1a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#d4891a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- FREESTREAM ARROW -->
+        <line x1="12" y1="110" x2="54" y2="110" stroke="#6b7c3e" stroke-width="1.5" marker-end="url(#arr1)"/>
+        <text x="8" y="106" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8" letter-spacing="1">AIR</text>
+
+        <!-- INLET (a → 1) -->
+        <polygon points="58,75 100,90 100,130 58,145" fill="rgba(107,124,62,0.08)" stroke="#6b7c3e" stroke-width="1.2"/>
+        <text x="65" y="114" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">INLET</text>
+
+        <!-- COMPRESSOR (1 → 2) -->
+        <polygon points="100,90 148,82 148,138 100,130" fill="rgba(107,124,62,0.14)" stroke="#adb86a" stroke-width="1.4"/>
+        <!-- Compressor blades -->
+        <line x1="112" y1="90" x2="110" y2="130" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="124" y1="87" x2="122" y2="133" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="136" y1="84" x2="134" y2="136" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="104" y="113" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700" letter-spacing="1">C</text>
+
+        <!-- COMBUSTOR (2 → 3) -->
+        <rect x="148" y="85" width="110" height="50" fill="rgba(212,137,26,0.10)" stroke="#d4891a" stroke-width="1.3" rx="2"/>
+        <!-- Flame indicators -->
+        <polygon points="178,118 184,100 190,118" fill="rgba(212,137,26,0.25)" stroke="#f0a830" stroke-width="0.8"/>
+        <polygon points="198,118 204,100 210,118" fill="rgba(212,137,26,0.25)" stroke="#f0a830" stroke-width="0.8"/>
+        <polygon points="218,118 224,100 230,118" fill="rgba(212,137,26,0.25)" stroke="#f0a830" stroke-width="0.8"/>
+        <text x="175" y="128" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700" letter-spacing="1">COMBUSTOR</text>
+
+        <!-- TURBINE (4 → 5) -->
+        <polygon points="258,85 306,93 306,127 258,135" fill="rgba(212,137,26,0.14)" stroke="#f0a830" stroke-width="1.4"/>
+        <line x1="270" y1="86" x2="272" y2="134" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="282" y1="88" x2="284" y2="132" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="294" y1="91" x2="296" y2="129" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="262" y="113" fill="#f0a830" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700" letter-spacing="1">T</text>
+
+        <!-- SHAFT (C–T coupling) -->
+        <line x1="124" y1="110" x2="284" y2="110" stroke="#3a4a3a" stroke-width="3" stroke-dasharray="4,3"/>
+        <text x="148" y="107" fill="#3a4a3a" font-family="Share Tech Mono,monospace" font-size="7">── SHAFT ──</text>
+
+        <!-- NOZZLE (5 → e) -->
+        <polygon points="306,93 370,102 370,118 306,127" fill="rgba(107,124,62,0.08)" stroke="#6b7c3e" stroke-width="1.2"/>
+        <text x="318" y="113" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">NOZZLE</text>
+
+        <!-- EXHAUST JET -->
+        <line x1="370" y1="110" x2="420" y2="110" stroke="#d4891a" stroke-width="2" marker-end="url(#arr1a)"/>
+        <text x="388" y="106" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="8">JET</text>
+
+        <!-- STATION MARKERS -->
+        <!-- a -->
+        <line x1="58" y1="68" x2="58" y2="152" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="54" y="65" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">a</text>
+        <!-- 1 -->
+        <line x1="100" y1="74" x2="100" y2="156" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="100" y="71" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">1</text>
+        <!-- 2 -->
+        <line x1="148" y1="74" x2="148" y2="156" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="148" y="71" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">2</text>
+        <!-- 3 -->
+        <line x1="258" y1="74" x2="258" y2="156" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="258" y="71" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">3</text>
+        <!-- 4 -->
+        <line x1="306" y1="74" x2="306" y2="156" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="306" y="71" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">4</text>
+        <!-- 5 -->
+        <line x1="370" y1="82" x2="370" y2="148" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="370" y="79" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">5</text>
+        <!-- e label below -->
+        <text x="420" y="124" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700">e</text>
+
+        <!-- STATION LABELS ROW -->
+        <text x="58" y="170" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">AMBIENT</text>
+        <text x="100" y="170" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">INLET</text>
+        <text x="148" y="170" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">C.EXIT</text>
+        <text x="258" y="170" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">COMB.IN</text>
+        <text x="306" y="170" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">TIT</text>
+        <text x="370" y="170" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">T.EXIT</text>
+
+        <!-- TITLE -->
+        <text x="500" y="90" fill="#adb86a" font-family="Orbitron,monospace" font-size="11" font-weight="700" letter-spacing="1">IDEAL TURBOJET</text>
+        <text x="500" y="106" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Fixed γ · Isentropic processes</text>
+        <text x="500" y="120" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">No losses · Perfect expansion</text>
+        <text x="500" y="136" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">Inputs: Ma · Ta · Pa · πc · T₀₄ · ṁ</text>
+
+        <!-- PROCESS ANNOTATIONS -->
+        <text x="124" y="82" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">ISENTROPIC</text>
+        <text x="124" y="91" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">COMPRESS</text>
+        <text x="203" y="82" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">ISOBARIC</text>
+        <text x="203" y="91" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">COMBUSTION</text>
+        <text x="282" y="82" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">ISENTROPIC</text>
+        <text x="282" y="91" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7" text-anchor="middle">EXPANSION</text>
+      </svg>
+    </div>
+    <div class="legend-row">
+      <div class="lpill"><div class="lline" style="background:#adb86a"></div>Cold stream</div>
+      <div class="lpill"><div class="lline" style="background:#d4891a"></div>Hot / combustion</div>
+      <div class="lpill"><div class="lline" style="background:#3a4a3a;height:3px;border-top:1px dashed #5a6a4a"></div>Mechanical shaft</div>
+      <div class="lpill"><div class="lline" style="background:rgba(0,0,0,0);border-top:1px dashed #5a6a4a"></div>Station marker</div>
+    </div>
+    <div class="eng-info">
+      <div class="eng-desc">
+        The <strong>Ideal Turbojet</strong> is the baseline thermodynamic model from Babu Ch.7. All processes are assumed isentropic (no losses). γ_cold = 1.40 applies across the inlet and compressor; γ_hot = 1.333 applies across the turbine and nozzle. The combustor adds heat at constant pressure to reach T₀₄. The turbine extracts exactly enough work to drive the compressor — the shaft coupling is the defining constraint. All exhaust energy exits as kinetic jet thrust. Used as the performance ceiling for comparison with real engine modes.
+      </div>
+      <div class="eng-stats">
+        <div class="estat"><div class="sv">γ = 1.40</div><div class="sl">COLD ZONES (a–3)</div></div>
+        <div class="estat"><div class="sv a">γ = 1.333</div><div class="sl">HOT ZONES (4–e)</div></div>
+        <div class="estat"><div class="sv">η = 1.0</div><div class="sl">ALL COMPONENTS</div></div>
+        <div class="estat"><div class="sv a">5</div><div class="sl">STATIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE 2: Real Turbojet -->
+  <div class="eng-panel" id="ep1">
+    <div class="svg-wrap">
+      <svg class="eng" viewBox="0 0 760 220">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#6b7c3e" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#d4891a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- FREESTREAM -->
+        <line x1="8" y1="110" x2="50" y2="110" stroke="#6b7c3e" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <text x="6" y="106" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8" letter-spacing="1">AIR</text>
+
+        <!-- INLET with η_i loss indicator -->
+        <polygon points="54,72 102,88 102,132 54,148" fill="rgba(107,124,62,0.08)" stroke="#6b7c3e" stroke-width="1.2"/>
+        <text x="60" y="112" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">INLET</text>
+        <text x="60" y="122" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="6">η_i</text>
+
+        <!-- COMPRESSOR with polytropic note -->
+        <polygon points="102,88 154,80 154,140 102,132" fill="rgba(107,124,62,0.14)" stroke="#adb86a" stroke-width="1.4"/>
+        <line x1="114" y1="88" x2="112" y2="132" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="126" y1="85" x2="124" y2="135" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="138" y1="83" x2="136" y2="137" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="106" y="111" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">C</text>
+        <text x="106" y="121" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="6">η_c</text>
+
+        <!-- COMBUSTOR with ΔPb loss -->
+        <rect x="154" y="83" width="108" height="50" fill="rgba(212,137,26,0.10)" stroke="#d4891a" stroke-width="1.3" rx="2"/>
+        <!-- Squiggly flame indicators for real loss -->
+        <path d="M178,120 Q182,108 186,116 Q190,104 194,120" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M198,120 Q202,106 206,116 Q210,103 214,120" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M218,120 Q222,108 226,116 Q230,105 234,120" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <text x="170" y="95" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700" letter-spacing="1">COMBUSTOR</text>
+        <text x="170" y="104" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">η_b · ΔPb</text>
+
+        <!-- TURBINE with η_t -->
+        <polygon points="262,83 312,91 312,129 262,133" fill="rgba(212,137,26,0.14)" stroke="#f0a830" stroke-width="1.4"/>
+        <line x1="274" y1="84" x2="276" y2="132" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="286" y1="86" x2="288" y2="130" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="298" y1="88" x2="300" y2="129" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="266" y="111" fill="#f0a830" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">T</text>
+        <text x="266" y="121" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="6">η_t</text>
+
+        <!-- SHAFT -->
+        <line x1="128" y1="110" x2="288" y2="110" stroke="#3a4a3a" stroke-width="3" stroke-dasharray="4,3"/>
+        <text x="165" y="107" fill="#3a4a3a" font-family="Share Tech Mono,monospace" font-size="7">── SHAFT ──</text>
+
+        <!-- NOZZLE with η_n -->
+        <polygon points="312,91 378,101 378,119 312,129" fill="rgba(107,124,62,0.08)" stroke="#6b7c3e" stroke-width="1.2"/>
+        <text x="324" y="111" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">NOZ</text>
+        <text x="324" y="120" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="6">η_n</text>
+
+        <!-- EXHAUST -->
+        <line x1="378" y1="110" x2="426" y2="110" stroke="#d4891a" stroke-width="2" marker-end="url(#arr2a)"/>
+        <text x="390" y="106" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="8">JET</text>
+
+        <!-- LOSS INDICATORS (small X marks) -->
+        <text x="58" y="158" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">+ΔT (friction)</text>
+        <text x="106" y="158" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">+work loss</text>
+        <text x="168" y="158" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">−ΔP (bleed)</text>
+        <text x="268" y="158" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">−work loss</text>
+
+        <!-- STATION MARKERS -->
+        <line x1="54" y1="65" x2="54" y2="155" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="54" y="62" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">a</text>
+        <line x1="102" y1="72" x2="102" y2="155" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="102" y="69" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">1</text>
+        <line x1="154" y1="72" x2="154" y2="155" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="154" y="69" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">2</text>
+        <line x1="262" y1="72" x2="262" y2="155" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="262" y="69" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">3</text>
+        <line x1="312" y1="72" x2="312" y2="155" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="312" y="69" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">4</text>
+        <line x1="378" y1="82" x2="378" y2="150" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="378" y="79" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">5</text>
+        <text x="428" y="124" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700">e</text>
+
+        <!-- TITLE BLOCK -->
+        <text x="500" y="86" fill="#adb86a" font-family="Orbitron,monospace" font-size="11" font-weight="700" letter-spacing="1">REAL TURBOJET</text>
+        <text x="500" y="102" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Component efficiencies active</text>
+        <text x="500" y="116" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Two-region γ · ΔPb combustor</text>
+        <text x="500" y="130" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">Adds: η_i · η_c · η_b · η_t · η_n · ΔPb</text>
+        <text x="500" y="144" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="8">All losses modeled per Babu</text>
+      </svg>
+    </div>
+    <div class="legend-row">
+      <div class="lpill"><div class="lline" style="background:#adb86a"></div>Cold stream</div>
+      <div class="lpill"><div class="lline" style="background:#d4891a"></div>Hot / combustion</div>
+      <div class="lpill"><div class="lline" style="background:#3a4a3a;border-top:1px dashed #5a6a4a"></div>Shaft coupling</div>
+      <div class="lpill" style="color:var(--amber)">η_x = efficiency per component · ΔPb = burner pressure drop</div>
+    </div>
+    <div class="eng-info">
+      <div class="eng-desc">
+        The <strong>Real Turbojet</strong> introduces five efficiency parameters: η_i (inlet/diffuser), η_c (compressor isentropic), η_b (combustor), η_t (turbine isentropic), η_n (nozzle). The combustor also incurs a total pressure drop ΔPb. The shaft couples the turbine to the compressor — turbine work output must satisfy compressor work demand. Station 3 is combustor inlet, 4 is turbine inlet temperature (TIT = T₀₄). This is the primary model for most STD-mode calculations with real hardware performance.
+      </div>
+      <div class="eng-stats">
+        <div class="estat"><div class="sv">5</div><div class="sl">η PARAMETERS</div></div>
+        <div class="estat"><div class="sv a">ΔPb</div><div class="sl">BURNER LOSS</div></div>
+        <div class="estat"><div class="sv">T₀₄</div><div class="sl">TIT LIMIT</div></div>
+        <div class="estat"><div class="sv a">6</div><div class="sl">STATIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE 3: Afterburner Turbojet -->
+  <div class="eng-panel" id="ep2">
+    <div class="svg-wrap">
+      <svg class="eng" viewBox="0 0 760 230">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#6b7c3e" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr3a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- FREESTREAM -->
+        <line x1="8" y1="110" x2="46" y2="110" stroke="#6b7c3e" stroke-width="1.5" marker-end="url(#arr3)"/>
+
+        <!-- INLET -->
+        <polygon points="50,74 90,89 90,131 50,146" fill="rgba(107,124,62,0.08)" stroke="#6b7c3e" stroke-width="1.2"/>
+        <text x="55" y="112" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">INLET</text>
+
+        <!-- COMPRESSOR -->
+        <polygon points="90,89 132,81 132,139 90,131" fill="rgba(107,124,62,0.14)" stroke="#adb86a" stroke-width="1.4"/>
+        <line x1="100" y1="89" x2="98" y2="131" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="111" y1="86" x2="109" y2="134" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="122" y1="84" x2="120" y2="136" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="96" y="112" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">C</text>
+
+        <!-- COMBUSTOR -->
+        <rect x="132" y="83" width="90" height="50" fill="rgba(212,137,26,0.10)" stroke="#d4891a" stroke-width="1.3" rx="2"/>
+        <path d="M152,120 Q156,108 160,116 Q164,104 168,120" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M174,120 Q178,108 182,116 Q186,104 190,120" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <text x="140" y="95" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">COMB</text>
+
+        <!-- TURBINE -->
+        <polygon points="222,83 266,91 266,129 222,133" fill="rgba(212,137,26,0.14)" stroke="#f0a830" stroke-width="1.4"/>
+        <line x1="232" y1="84" x2="234" y2="132" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="244" y1="86" x2="246" y2="130" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="256" y1="88" x2="258" y2="129" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="228" y="112" fill="#f0a830" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">T</text>
+
+        <!-- SHAFT -->
+        <line x1="111" y1="110" x2="248" y2="110" stroke="#3a4a3a" stroke-width="3" stroke-dasharray="4,3"/>
+
+        <!-- AFTERBURNER (key differentiator) -->
+        <rect x="266" y="87" width="104" height="42" fill="rgba(192,57,43,0.18)" stroke="#c0392b" stroke-width="1.8" rx="2"/>
+        <!-- Big afterburner flames -->
+        <polygon points="280,122 287,100 294,122" fill="rgba(192,57,43,0.35)" stroke="#c0392b" stroke-width="1"/>
+        <polygon points="296,122 303,97 310,122" fill="rgba(212,80,30,0.4)" stroke="#e05020" stroke-width="1"/>
+        <polygon points="312,122 319,100 326,122" fill="rgba(192,57,43,0.35)" stroke="#c0392b" stroke-width="1"/>
+        <polygon points="328,122 335,98 342,122" fill="rgba(212,80,30,0.4)" stroke="#e05020" stroke-width="1"/>
+        <polygon points="344,122 351,101 356,122" fill="rgba(192,57,43,0.35)" stroke="#c0392b" stroke-width="1"/>
+        <text x="296" y="100" fill="#c0392b" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700" letter-spacing="1">AFTERBURNER</text>
+        <text x="296" y="135" fill="#c0392b" font-family="Share Tech Mono,monospace" font-size="7">T₀₅ — RELIGHT ZONE</text>
+
+        <!-- NOZZLE (variable-area for AB) -->
+        <polygon points="370,91 420,102 420,118 370,129" fill="rgba(192,57,43,0.10)" stroke="#c0392b" stroke-width="1.4"/>
+        <text x="378" y="112" fill="#c0392b" font-family="Share Tech Mono,monospace" font-size="7">VAR.NOZ</text>
+
+        <!-- EXHAUST — bigger for AB -->
+        <line x1="420" y1="110" x2="476" y2="110" stroke="#c0392b" stroke-width="3" marker-end="url(#arr3a)"/>
+        <text x="428" y="104" fill="#c0392b" font-family="Share Tech Mono,monospace" font-size="8" font-weight="700">AB JET</text>
+        <text x="428" y="124" fill="#8b2020" font-family="Share Tech Mono,monospace" font-size="7">+F/ṁ thrust</text>
+
+        <!-- STATION MARKERS -->
+        <line x1="50" y1="66" x2="50" y2="154" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="50" y="63" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">a</text>
+        <line x1="90" y1="73" x2="90" y2="154" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="90" y="70" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">1</text>
+        <line x1="132" y1="73" x2="132" y2="154" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="132" y="70" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">2</text>
+        <line x1="222" y1="73" x2="222" y2="154" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="222" y="70" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">3</text>
+        <line x1="266" y1="73" x2="266" y2="154" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="266" y="70" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">4</text>
+        <line x1="370" y1="73" x2="370" y2="154" stroke="#c0392b" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="370" y="70" fill="#c0392b" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">5</text>
+        <line x1="420" y1="84" x2="420" y2="154" stroke="#c0392b" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="420" y="81" fill="#c0392b" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">6</text>
+        <text x="478" y="124" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700">e</text>
+
+        <!-- TITLE -->
+        <text x="526" y="86" fill="#c0392b" font-family="Orbitron,monospace" font-size="11" font-weight="700" letter-spacing="1">AFTERBURNER TJ</text>
+        <text x="526" y="102" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Real TJ + reheat combustion</text>
+        <text x="526" y="116" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Adds station 5 → T₀₅ (AB exit)</text>
+        <text x="526" y="130" fill="#c0392b" font-family="Share Tech Mono,monospace" font-size="8">Extra F/ṁ at TSFC cost</text>
+        <text x="526" y="144" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">Uses this.realTurbojet() internally</text>
+      </svg>
+    </div>
+    <div class="legend-row">
+      <div class="lpill"><div class="lline" style="background:#adb86a"></div>Cold stream</div>
+      <div class="lpill"><div class="lline" style="background:#d4891a"></div>Primary combustion</div>
+      <div class="lpill"><div class="lline" style="background:#c0392b"></div>Afterburner / AB exhaust</div>
+      <div class="lpill" style="color:var(--red2)">Station 5 = AB inlet · Station 6 = variable nozzle throat</div>
+    </div>
+    <div class="eng-info">
+      <div class="eng-desc">
+        The <strong>Afterburner Turbojet</strong> is a Real Turbojet with a secondary combustion zone added between the turbine exit and the nozzle. Unburnt oxygen in the turbine exhaust is reignited to raise T₀₅, producing significantly more specific thrust at the cost of TSFC. A variable-area convergent nozzle is required to handle the increased exit velocity. In ThrustLab's code, <span class="adv-label">afterburnerTurbojet()</span> internally calls <span class="adv-label">this.realTurbojet()</span> — this context must be preserved, which was the root cause of the swept parametric bug.
+      </div>
+      <div class="eng-stats">
+        <div class="estat"><div class="sv a">T₀₅</div><div class="sl">AB EXIT TEMP</div></div>
+        <div class="estat"><div class="sv" style="color:var(--red2)">+F/ṁ</div><div class="sl">THRUST BOOST</div></div>
+        <div class="estat"><div class="sv">VAR</div><div class="sl">NOZZLE TYPE</div></div>
+        <div class="estat"><div class="sv a">7</div><div class="sl">STATIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE 4: Ideal Turbofan -->
+  <div class="eng-panel" id="ep3">
+    <div class="svg-wrap">
+      <svg class="eng" viewBox="0 0 760 260">
+        <defs>
+          <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#6b7c3e" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr4a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#d4891a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr4c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#adb86a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- OUTER NACELLE OUTLINE -->
+        <path d="M54,52 Q80,46 110,48 L370,56 Q390,58 406,76 L406,184 Q390,202 370,204 L110,212 Q80,214 54,208 Z" fill="rgba(107,124,62,0.04)" stroke="#2a3d2a" stroke-width="1" rx="4"/>
+
+        <!-- INLET HIGHLIGHT -->
+        <text x="60" y="132" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">INTAKE</text>
+
+        <!-- FAN (large, spans full nacelle height) -->
+        <polygon points="108,50 148,60 148,200 108,210" fill="rgba(107,124,62,0.16)" stroke="#adb86a" stroke-width="1.6"/>
+        <line x1="116" y1="51" x2="114" y2="209" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <line x1="124" y1="52" x2="122" y2="208" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <line x1="132" y1="53" x2="130" y2="207" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <line x1="140" y1="54" x2="138" y2="206" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <text x="110" y="132" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="10" font-weight="700">FAN</text>
+        <text x="110" y="143" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="6">FPR</text>
+
+        <!-- BYPASS DUCT (fan exit → bypass nozzle) -->
+        <path d="M148,60 L380,68 L380,94 L148,86" fill="rgba(107,124,62,0.07)" stroke="#6b7c3e" stroke-width="1" stroke-dasharray="5,4"/>
+        <text x="220" y="80" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="8">BYPASS DUCT  (BPR × ṁ)</text>
+        <line x1="310" y1="78" x2="354" y2="78" stroke="#adb86a" stroke-width="1.2" marker-end="url(#arr4c)"/>
+
+        <!-- BYPASS NOZZLE -->
+        <polygon points="380,68 408,76 408,94 380,94" fill="rgba(107,124,62,0.08)" stroke="#adb86a" stroke-width="1.2"/>
+        <text x="410" y="85" fill="#adb86a" font-family="Share Tech Mono,monospace" font-size="7">FAN</text>
+        <text x="410" y="94" fill="#adb86a" font-family="Share Tech Mono,monospace" font-size="7">JET eC</text>
+
+        <!-- BYPASS JET ARROW -->
+        <line x1="410" y1="80" x2="446" y2="80" stroke="#adb86a" stroke-width="1.5" marker-end="url(#arr4)"/>
+
+        <!-- SPLITTER BETWEEN CORE AND BYPASS -->
+        <line x1="148" y1="86" x2="148" y2="174" stroke="#2a3d2a" stroke-width="1.2"/>
+        <line x1="148" y1="86" x2="380" y2="86" stroke="#2a3d2a" stroke-width="0.8"/>
+        <line x1="148" y1="174" x2="380" y2="174" stroke="#2a3d2a" stroke-width="0.8"/>
+
+        <!-- CORE COMPRESSOR -->
+        <polygon points="148,86 190,92 190,168 148,174" fill="rgba(107,124,62,0.14)" stroke="#adb86a" stroke-width="1.4"/>
+        <line x1="158" y1="87" x2="156" y2="173" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="168" y1="88" x2="166" y2="172" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="178" y1="89" x2="176" y2="171" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="152" y="130" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">C</text>
+
+        <!-- COMBUSTOR CORE -->
+        <rect x="190" y="92" width="90" height="76" fill="rgba(212,137,26,0.10)" stroke="#d4891a" stroke-width="1.3" rx="2"/>
+        <path d="M208,152 Q213,136 218,146 Q223,130 228,152" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M234,152 Q239,132 244,144 Q249,128 254,152" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M260,152 Q265,134 270,146 Q275,130 280,152" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <text x="204" y="112" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">COMB</text>
+
+        <!-- TURBINE CORE -->
+        <polygon points="280,92 326,98 326,162 280,168" fill="rgba(212,137,26,0.14)" stroke="#f0a830" stroke-width="1.4"/>
+        <line x1="292" y1="93" x2="294" y2="167" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="304" y1="94" x2="306" y2="166" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="316" y1="96" x2="318" y2="164" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="284" y="130" fill="#f0a830" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">T</text>
+
+        <!-- SHAFT (fan + compressor + turbine) -->
+        <line x1="129" y1="130" x2="308" y2="130" stroke="#3a4a3a" stroke-width="3" stroke-dasharray="4,3"/>
+        <text x="165" y="127" fill="#3a4a3a" font-family="Share Tech Mono,monospace" font-size="7">── FAN SHAFT ──</text>
+
+        <!-- CORE NOZZLE -->
+        <polygon points="326,98 380,108 380,152 326,162" fill="rgba(212,137,26,0.08)" stroke="#d4891a" stroke-width="1.2"/>
+        <text x="334" y="132" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">CORE</text>
+        <text x="334" y="141" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">NOZ</text>
+
+        <!-- CORE JET -->
+        <line x1="382" y1="130" x2="424" y2="130" stroke="#d4891a" stroke-width="2" marker-end="url(#arr4a)"/>
+        <text x="388" y="126" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">CORE JET</text>
+        <text x="388" y="143" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">e (hot)</text>
+
+        <!-- STATION MARKERS -->
+        <line x1="108" y1="44" x2="108" y2="220" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="108" y="41" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">a/1</text>
+        <line x1="148" y1="44" x2="148" y2="220" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="148" y="41" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">2</text>
+        <line x1="190" y1="84" x2="190" y2="180" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="190" y="81" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">3</text>
+        <line x1="280" y1="84" x2="280" y2="180" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="280" y="81" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">4</text>
+        <line x1="326" y1="84" x2="326" y2="180" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="326" y="81" fill="#f0a830" font-family="Orbitron,monospace" font-size="9" font-weight="700" text-anchor="middle">5</text>
+        <text x="432" y="134" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="9" font-weight="700">e</text>
+        <text x="432" y="84" fill="#adb86a" font-family="Orbitron,monospace" font-size="9" font-weight="700">eC</text>
+
+        <!-- TITLE -->
+        <text x="490" y="108" fill="#adb86a" font-family="Orbitron,monospace" font-size="11" font-weight="700" letter-spacing="1">IDEAL TURBOFAN</text>
+        <text x="490" y="124" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">Dual stream · Fan + Core thrust</text>
+        <text x="490" y="138" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="8">BPR = bypass / core mass ratio</text>
+        <text x="490" y="152" fill="#adb86a" font-family="Share Tech Mono,monospace" font-size="8">Low TSFC · High efficiency</text>
+        <text x="490" y="166" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="8">Adds: BPR · FPR to TJ inputs</text>
+      </svg>
+    </div>
+    <div class="legend-row">
+      <div class="lpill"><div class="lline" style="background:#adb86a"></div>Bypass (fan) stream</div>
+      <div class="lpill"><div class="lline" style="background:#d4891a"></div>Core hot stream</div>
+      <div class="lpill"><div class="lline" style="background:rgba(107,124,62,0.4);border-top:1px dashed #6b7c3e"></div>Bypass duct wall</div>
+      <div class="lpill" style="color:var(--olive3)">eC = bypass nozzle exit · e = core nozzle exit</div>
+    </div>
+    <div class="eng-info">
+      <div class="eng-desc">
+        The <strong>Ideal Turbofan</strong> splits incoming air at station 2 into two streams: a bypass (fan) stream accelerated only by the fan, and a core stream that passes through the full compressor-combustor-turbine cycle. Bypass Ratio (BPR) = bypass mass flow / core mass flow. Fan Pressure Ratio (FPR) determines bypass stream velocity. Total thrust = fan thrust + core thrust. Turbofans achieve much lower TSFC than turbojets at subsonic cruise because the fan accelerates a large air mass by a small velocity increment — more thermodynamically efficient than accelerating a small mass to very high velocity.
+      </div>
+      <div class="eng-stats">
+        <div class="estat"><div class="sv">BPR</div><div class="sl">BYPASS RATIO</div></div>
+        <div class="estat"><div class="sv a">FPR</div><div class="sl">FAN PRESS. RATIO</div></div>
+        <div class="estat"><div class="sv">2</div><div class="sl">EXIT STREAMS</div></div>
+        <div class="estat"><div class="sv a">8</div><div class="sl">STATIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENGINE 5: Twin-Spool Turbofan -->
+  <div class="eng-panel" id="ep4">
+    <div class="svg-wrap">
+      <svg class="eng" viewBox="0 0 760 270">
+        <defs>
+          <marker id="arr5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#6b7c3e" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr5a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#d4891a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="arr5c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#adb86a" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- NACELLE OUTLINE -->
+        <path d="M50,48 Q78,40 112,44 L388,52 Q406,54 418,74 L418,196 Q406,216 388,218 L112,226 Q78,230 50,222 Z" fill="rgba(107,124,62,0.03)" stroke="#1e2e1e" stroke-width="1"/>
+
+        <!-- FAN + LP SPOOL (outer) -->
+        <polygon points="110,46 150,56 150,214 110,224" fill="rgba(107,124,62,0.16)" stroke="#adb86a" stroke-width="1.6"/>
+        <line x1="120" y1="47" x2="118" y2="223" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <line x1="130" y1="48" x2="128" y2="222" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <line x1="140" y1="49" x2="138" y2="221" stroke="#6b7c3e" stroke-width="0.8" opacity="0.6"/>
+        <text x="112" y="134" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="9" font-weight="700">FAN</text>
+        <text x="112" y="145" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="5">LP / FPR</text>
+
+        <!-- BYPASS DUCT -->
+        <path d="M150,56 L386,64 L386,90 L150,82" fill="rgba(107,124,62,0.06)" stroke="#6b7c3e" stroke-width="0.8" stroke-dasharray="4,4"/>
+        <text x="214" y="78" fill="#6b7c3e" font-family="Share Tech Mono,monospace" font-size="8">BYPASS (BPR)</text>
+        <line x1="290" y1="76" x2="350" y2="76" stroke="#adb86a" stroke-width="1.2" marker-end="url(#arr5c)"/>
+        <polygon points="386,64 412,72 412,90 386,90" fill="rgba(107,124,62,0.08)" stroke="#adb86a" stroke-width="1.2"/>
+        <line x1="414" y1="77" x2="448" y2="77" stroke="#adb86a" stroke-width="1.5" marker-end="url(#arr5)"/>
+        <text x="418" y="73" fill="#adb86a" font-family="Share Tech Mono,monospace" font-size="7">eC</text>
+
+        <!-- LP COMPRESSOR -->
+        <polygon points="150,82 186,88 186,182 150,188" fill="rgba(107,124,62,0.12)" stroke="#adb86a" stroke-width="1.3"/>
+        <line x1="160" y1="83" x2="158" y2="187" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="170" y1="84" x2="168" y2="186" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="180" y1="85" x2="178" y2="185" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="153" y="132" fill="#8a9a7a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">LPC</text>
+
+        <!-- HP COMPRESSOR -->
+        <polygon points="186,88 226,82 226,188 186,182" fill="rgba(107,124,62,0.18)" stroke="#adb86a" stroke-width="1.5"/>
+        <line x1="196" y1="87" x2="194" y2="183" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="206" y1="85" x2="204" y2="185" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <line x1="216" y1="84" x2="214" y2="186" stroke="#6b7c3e" stroke-width="0.8" opacity="0.7"/>
+        <text x="188" y="132" fill="#adb86a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">HPC</text>
+
+        <!-- COMBUSTOR -->
+        <rect x="226" y="85" width="82" height="100" fill="rgba(212,137,26,0.10)" stroke="#d4891a" stroke-width="1.3" rx="2"/>
+        <path d="M244,168 Q249,148 254,160 Q259,140 264,168" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M268,168 Q273,146 278,158 Q283,140 288,168" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <path d="M292,168 Q297,150 302,160 Q307,138 310,168" fill="none" stroke="#f0a830" stroke-width="1.2"/>
+        <text x="236" y="108" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">COMB</text>
+        <text x="236" y="118" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="6">T₀₄ · η_b</text>
+
+        <!-- HP TURBINE -->
+        <polygon points="308,85 344,91 344,179 308,185" fill="rgba(212,137,26,0.18)" stroke="#f0a830" stroke-width="1.6"/>
+        <line x1="318" y1="86" x2="320" y2="184" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="328" y1="87" x2="330" y2="183" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="338" y1="89" x2="340" y2="181" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="311" y="132" fill="#f0a830" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">HPT</text>
+
+        <!-- LP TURBINE -->
+        <polygon points="344,91 384,98 384,172 344,179" fill="rgba(212,137,26,0.12)" stroke="#f0a830" stroke-width="1.3"/>
+        <line x1="354" y1="92" x2="356" y2="178" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="364" y1="93" x2="366" y2="177" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <line x1="374" y1="95" x2="376" y2="175" stroke="#d4891a" stroke-width="0.8" opacity="0.7"/>
+        <text x="346" y="132" fill="#d4891a" font-family="Rajdhani,sans-serif" font-size="8" font-weight="700">LPT</text>
+
+        <!-- HP SHAFT (HPC ↔ HPT) -->
+        <line x1="206" y1="130" x2="326" y2="130" stroke="#2a3d2a" stroke-width="4" stroke-dasharray="5,3"/>
+        <text x="232" y="126" fill="#2a3d2a" font-family="Share Tech Mono,monospace" font-size="6">HP SHAFT</text>
+
+        <!-- LP SHAFT (Fan+LPC ↔ LPT) — runs outside HP shaft -->
+        <line x1="130" y1="145" x2="360" y2="145" stroke="#3a4a3a" stroke-width="2.5" stroke-dasharray="3,4"/>
+        <text x="148" y="141" fill="#3a4a3a" font-family="Share Tech Mono,monospace" font-size="6">LP SHAFT</text>
+
+        <!-- COOLING BLEED ARROW -->
+        <path d="M226,108 Q226,74 270,74" fill="none" stroke="#f0a830" stroke-width="0.8" stroke-dasharray="3,3" marker-end="url(#arr5a)"/>
+        <text x="232" y="72" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="6">COOL BLEED ε</text>
+
+        <!-- CORE NOZZLE -->
+        <polygon points="384,98 416,108 416,162 384,172" fill="rgba(212,137,26,0.08)" stroke="#d4891a" stroke-width="1.2"/>
+        <text x="388" y="132" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">CORE</text>
+        <text x="388" y="141" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">NOZ</text>
+        <line x1="418" y1="135" x2="452" y2="135" stroke="#d4891a" stroke-width="2" marker-end="url(#arr5a)"/>
+        <text x="420" y="130" fill="#d4891a" font-family="Share Tech Mono,monospace" font-size="7">e</text>
+
+        <!-- STATION MARKERS -->
+        <line x1="110" y1="40" x2="110" y2="234" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="110" y="37" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">a</text>
+        <line x1="150" y1="40" x2="150" y2="234" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="150" y="37" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">1·2</text>
+        <line x1="186" y1="76" x2="186" y2="196" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="186" y="73" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">2.5</text>
+        <line x1="226" y1="76" x2="226" y2="196" stroke="#5a6a4a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="226" y="73" fill="#8a9a7a" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">3</text>
+        <line x1="308" y1="76" x2="308" y2="196" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="308" y="73" fill="#f0a830" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">4</text>
+        <line x1="344" y1="76" x2="344" y2="196" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="344" y="73" fill="#f0a830" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">4.5</text>
+        <line x1="384" y1="86" x2="384" y2="196" stroke="#d4891a" stroke-width="0.7" stroke-dasharray="3,3"/>
+        <text x="384" y="83" fill="#f0a830" font-family="Orbitron,monospace" font-size="8" font-weight="700" text-anchor="middle">5</text>
+
+        <!-- TITLE -->
+        <text x="494" y="96" fill="#adb86a" font-family="Orbitron,monospace" font-size="10" font-weight="700" letter-spacing="1">TWIN-SPOOL</text>
+        <text x="494" y="110" fill="#adb86a" font-family="Orbitron,monospace" font-size="10" font-weight="700" letter-spacing="1">TURBOFAN</text>
+        <text x="494" y="128" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7">HP shaft: HPC ↔ HPT (inner)</text>
+        <text x="494" y="140" fill="#5a6a4a" font-family="Share Tech Mono,monospace" font-size="7">LP shaft: Fan+LPC ↔ LPT (outer)</text>
+        <text x="494" y="154" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7">NASA poly Cp(T,FAR) · Real gas</text>
+        <text x="494" y="167" fill="#c07020" font-family="Share Tech Mono,monospace" font-size="7">Cooling bleed ε at sta 3 → 4</text>
+        <text x="494" y="180" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">Station 2.5 = interstage (LP→HP C)</text>
+        <text x="494" y="193" fill="#8a9a7a" font-family="Share Tech Mono,monospace" font-size="7">Station 4.5 = HP→LP turbine split</text>
+        <text x="494" y="207" fill="#f0a830" font-family="Share Tech Mono,monospace" font-size="7">ADV mode: polytropic η only</text>
+      </svg>
+    </div>
+    <div class="legend-row">
+      <div class="lpill"><div class="lline" style="background:#adb86a"></div>LP spool (fan, LPC, LPT)</div>
+      <div class="lpill"><div class="lline" style="background:#f0a830"></div>HP spool (HPC, HPT)</div>
+      <div class="lpill"><div class="lline" style="background:#2a3d2a;height:4px"></div>HP shaft (inner)</div>
+      <div class="lpill"><div class="lline" style="background:#3a4a3a;border-top:1px dashed #5a6a4a"></div>LP shaft (outer)</div>
+      <div class="lpill" style="color:var(--amber)">ε = cooling bleed fraction · 2.5 & 4.5 = interstage stations</div>
+    </div>
+    <div class="eng-info">
+      <div class="eng-desc">
+        The <strong>Twin-Spool Turbofan</strong> is the most complete engine model in ThrustLab. Two concentric shafts operate independently: the <strong>HP shaft</strong> couples the High-Pressure Compressor (HPC) to the High-Pressure Turbine (HPT); the <strong>LP shaft</strong> couples the Fan + Low-Pressure Compressor (LPC) to the Low-Pressure Turbine (LPT). This allows each spool to run at its optimal speed. The interstage stations 2.5 (LPC → HPC) and 4.5 (HPT → LPT) are explicitly tracked. In <span class="adv-label">ADV mode</span>, all processes use NASA polynomial Cp(T, FAR), polytropic efficiencies, and a turbine cooling bleed ε that mixes a fraction of compressor exit flow with the hot turbine gas at station 5.
+      </div>
+      <div class="eng-stats">
+        <div class="estat"><div class="sv">2</div><div class="sl">SHAFTS / SPOOLS</div></div>
+        <div class="estat"><div class="sv a">NASA</div><div class="sl">REAL-GAS POLY</div></div>
+        <div class="estat"><div class="sv">ε</div><div class="sl">COOLING BLEED</div></div>
+        <div class="estat"><div class="sv a">10+</div><div class="sl">STATIONS</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showEng(i) {
+  document.querySelectorAll('.eng-nav button').forEach((b,j) => b.classList.toggle('active', i===j));
+  document.querySelectorAll('.eng-panel').forEach((p,j) => p.classList.toggle('active', i===j));
+}
+</script>

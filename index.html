@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>THRUSTLAB MK.II · Propulsion Analysis System</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  if(window.Chart){
+    Chart.defaults.color='#8a9a7a';
+    Chart.defaults.scale.grid.color='rgba(107,124,62,0.7)';
+    Chart.defaults.scale.ticks.color='#8a9a7a';
+    Chart.defaults.plugins.tooltip.backgroundColor='rgba(10,12,10,0.97)';
+    Chart.defaults.plugins.tooltip.titleColor='#f0a830';
+    Chart.defaults.plugins.tooltip.bodyColor='#c8d4b8';
+  }
+});
+</script>
+<style>
+:root{
+  --bg:#0a0c0a;--bg2:#0f120f;--bg3:#141914;--panel:#111511;--panel2:#0d100d;
+  --border:#2a3d2a;--border2:#1e2e1e;
+  --olive:#6b7c3e;--olive2:#8a9f50;--olive3:#adb86a;
+  --amber:#d4891a;--amber2:#f0a830;
+  --red:#8b2020;--red2:#c0392b;--green2:#27ae60;
+  --text:#c8d4b8;--text2:#8a9a7a;--text3:#5a6a4a;--dim:#3a4a3a;
+  --glow:0 0 8px rgba(212,137,26,0.4);--glowg:0 0 8px rgba(107,124,62,0.6);
+  --glow-strong:0 0 16px rgba(212,137,26,0.6);--glowg-strong:0 0 16px rgba(107,124,62,0.8);
+  --transition:280ms cubic-bezier(0.32,0.72,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:13px;line-height:1.4;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(107,124,62,0.03) 40px,rgba(107,124,62,0.03) 41px),repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(107,124,62,0.03) 40px,rgba(107,124,62,0.03) 41px);pointer-events:none;z-index:0}
+body>*{position:relative;z-index:1}
+.nav{background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);border-bottom:1px solid var(--border);display:flex;align-items:stretch;position:sticky;top:0;z-index:50;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.nav-brand{padding:0 24px;display:flex;align-items:center;gap:10px;border-right:1px solid var(--border);background:rgba(20,25,20,0.5)}
+.logo{font-family:'Orbitron',monospace;font-size:18px;font-weight:900;letter-spacing:.15em;color:var(--olive3);text-shadow:var(--glowg-strong);transition:all var(--transition)}
+.logo:hover{text-shadow:var(--glowg-strong), 0 0 24px rgba(107,124,62,0.8)}
+.logo span{color:var(--amber);text-shadow:var(--glow-strong);transition:all var(--transition)}
+.logo span:hover{text-shadow:var(--glow-strong), 0 0 24px rgba(212,137,26,0.8)}
+.rev{font-size:9px;color:var(--text3);letter-spacing:.2em}
+.nav-tabs{display:flex;flex:1}
+.nav-tabs button{padding:0 26px;height:54px;background:transparent;border:none;border-right:1px solid var(--border2);color:var(--text3);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:9px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:all .2s}
+.nav-tabs button:hover{color:var(--text);background:rgba(107,124,62,0.05)}
+.nav-tabs button.active{color:var(--olive3);background:rgba(107,124,62,0.08);border-bottom:2px solid var(--olive)}
+.nav-tabs button.active .dot{background:var(--olive3);box-shadow:0 0 6px var(--olive3)}
+.nav-tabs button.adv.active{color:var(--amber2);border-bottom-color:var(--amber);background:rgba(212,137,26,0.08)}
+.nav-tabs button.adv.active .dot{background:var(--amber2);box-shadow:0 0 6px var(--amber)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px;padding:0 16px;border-left:1px solid var(--border2)}
+.led-wrap{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.15em;color:var(--text3)}
+.led{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.led.on{background:var(--olive3);box-shadow:0 0 6px var(--olive3);animation:blink 2s infinite}
+.led.amb{background:var(--amber2);box-shadow:0 0 6px var(--amber2)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.page{display:none;padding:18px 22px 80px}
+.page.active{display:block}
+.mhd{border:1px solid var(--border);background:var(--panel2);padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.mhd .cls{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.3em;color:var(--red2);padding:3px 9px;border:1px solid var(--red);background:rgba(139,32,32,0.2)}
+.mhd h2{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:var(--olive3);letter-spacing:.08em;text-shadow:var(--glowg)}
+.mhd h2.a{color:var(--amber2);text-shadow:var(--glow)}
+.mhd .ml{font-size:9px;color:var(--text3);letter-spacing:.1em;margin-top:2px}
+.mhd .si{text-align:right;font-size:9px;color:var(--text3);letter-spacing:.1em;line-height:1.8}
+.mhd .si .h{color:var(--olive3)}
+.g2{display:grid;grid-template-columns:330px 1fr;gap:14px}
+.g2s{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:1100px){.g2,.g2s{grid-template-columns:1fr}}
+.panel{background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--border);position:relative;border-radius:12px;overflow:hidden;transition:all var(--transition);box-shadow:0 8px 24px rgba(0,0,0,0.2)}
+.panel:hover{border-color:var(--olive);box-shadow:0 12px 40px rgba(107,124,62,0.12)}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--olive),transparent)}
+.panel.a::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.ph{padding:9px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--panel2)}
+.ph .t{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--olive3);display:flex;align-items:center;gap:7px}
+.ph .t.a{color:var(--amber2)}
+.ph .tg{font-size:8px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase}
+.pb{padding:13px}
+.eng-sel{display:flex;gap:5px;padding:10px;background:var(--panel2);border-bottom:1px solid var(--border2);flex-wrap:wrap;margin-bottom:12px}
+.eb{padding:5px 12px;background:transparent;border:1px solid var(--dim);color:var(--text3);font-family:'Share Tech Mono',monospace;font-size:11px;cursor:pointer;letter-spacing:.1em;transition:all .15s}
+.eb:hover{border-color:var(--olive);color:var(--olive3)}
+.eb.active{border-color:var(--olive3);color:var(--bg);background:var(--olive3);font-family:'Rajdhani',sans-serif;font-weight:700}
+.ssep{font-size:8px;letter-spacing:.25em;color:var(--olive2);text-transform:uppercase;padding:7px 0 3px;border-bottom:1px solid var(--border2);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+.ssep::before{content:'▶';font-size:7px;color:var(--olive)}
+.field{display:grid;grid-template-columns:1fr 108px;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid rgba(42,61,42,0.4)}
+.field:last-child{border-bottom:none}
+.field label{font-size:11px;color:var(--text2)}
+.field label .sym{color:var(--olive3)}
+.field label .un{font-size:8px;color:var(--text3);margin-left:3px}
+.field input,.field select{background:linear-gradient(135deg,var(--bg2) 0%,var(--panel2) 100%);border:1px solid var(--border);color:var(--olive3);font-family:'Share Tech Mono',monospace;font-size:12px;padding:8px 12px;text-align:right;width:100%;outline:none;border-radius:6px;transition:all 200ms cubic-bezier(0.32,0.72,0,1);box-shadow:inset 0 2px 4px rgba(0,0,0,0.2)}
+.field input:hover,.field select:hover{border-color:var(--olive);background:linear-gradient(135deg,var(--bg2) 0%,rgba(107,124,62,0.05) 100%)}
+.field input:focus,.field select:focus{border-color:var(--olive3);box-shadow:0 0 8px rgba(107,124,62,0.4),inset 0 2px 4px rgba(0,0,0,0.2)}
+.btn{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:10px 20px;border:1px solid var(--olive);background:rgba(107,124,62,0.15);color:var(--olive3);cursor:pointer;transition:all var(--transition);border-radius:6px;box-shadow:0 4px 12px rgba(107,124,62,0.1);position:relative;overflow:hidden}
+.btn:hover{background:var(--olive);color:var(--bg);box-shadow:0 6px 20px rgba(107,124,62,0.25);transform:translateY(-1px)}
+.btn:active{transform:translateY(0);box-shadow:0 3px 8px rgba(107,124,62,0.15)}
+.btn-fire{background:linear-gradient(135deg,rgba(212,137,26,0.25),rgba(212,137,26,0.1));border-color:var(--amber);color:var(--amber2);font-size:13px;padding:12px 24px;width:100%;letter-spacing:.28em;box-shadow:0 4px 16px rgba(212,137,26,0.15);transition:all var(--transition);border-radius:8px}
+.btn-fire:hover{background:linear-gradient(135deg,rgba(212,137,26,0.4),rgba(212,137,26,0.2));color:var(--bg);box-shadow:0 8px 28px rgba(212,137,26,0.3);transform:translateY(-2px)}
+.btn-fire:active{transform:translateY(0)}
+.btn-adv{background:linear-gradient(135deg,rgba(212,137,26,0.3),rgba(212,137,26,0.15));border-color:var(--amber2);color:var(--amber2);font-size:13px;padding:10px 20px;width:100%;letter-spacing:.28em;box-shadow:0 4px 20px rgba(212,137,26,0.2);transition:all var(--transition);border-radius:8px}
+.btn-adv:hover{background:linear-gradient(135deg,rgba(212,137,26,0.5),rgba(212,137,26,0.3));color:var(--bg);box-shadow:0 8px 32px rgba(212,137,26,0.35);transform:translateY(-2px)}
+.btn-adv:active{transform:translateY(0)}
+.btn-sm{font-size:10px;padding:4px 9px;letter-spacing:.14em}
+.btn-g{background:transparent;border-color:var(--dim);color:var(--text3)}
+.btn-g:hover{border-color:var(--text2);color:var(--text)}
+.krow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border:none;margin-bottom:20px}
+.kpi{padding:16px 18px;border:none;background:linear-gradient(135deg,var(--panel2) 0%,var(--panel) 100%);border-radius:10px;position:relative;overflow:hidden;border-left:3px solid var(--olive);transition:all var(--transition);box-shadow:0 6px 20px rgba(0,0,0,0.2)}
+.kpi:nth-child(3n){border-left-color:var(--amber)}
+.kpi:hover{transform:translateY(-4px);border-left-color:var(--olive3);box-shadow:0 10px 32px rgba(107,124,62,0.15)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--olive),transparent);opacity:0.6}
+.kpi:nth-child(3n)::before{background:linear-gradient(90deg,var(--amber),transparent)}
+.kpi-val{font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:var(--olive3);line-height:1;text-shadow:0 0 8px rgba(107,124,62,0.3);transition:all var(--transition)}
+.kpi-val.a{color:var(--amber2);text-shadow:0 0 10px rgba(212,137,26,0.4)}
+.kpi:hover .kpi-val{text-shadow:0 0 16px rgba(107,124,62,0.6)}
+.kpi-val.m{color:var(--dim)}
+.kpi-unit{font-size:8px;color:var(--text3);margin-top:2px}
+.kbar{position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--dim)}
+.kfill{height:100%;background:var(--olive3);transition:width .5s ease;width:0}
+.stbl{width:100%;border-collapse:collapse;font-size:11px}
+.stbl th{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);padding:5px 7px;text-align:right;border-bottom:1px solid var(--olive);background:var(--panel2)}
+.stbl th:first-child{text-align:left}
+.stbl td{padding:5px 7px;text-align:right;border-bottom:1px solid var(--border2);color:var(--olive3);font-family:'Share Tech Mono',monospace}
+.stbl td.sn{text-align:left;color:var(--text)}
+.stbl td.sn .nm{color:var(--amber2);font-family:'Orbitron',monospace;font-size:10px;font-weight:700;margin-right:7px}
+.stbl td.sn .ds{font-size:9px;color:var(--text3);display:block;margin-top:1px}
+.stbl tr:hover td{background:rgba(107,124,62,0.04)}
+canvas.tsc{width:100%;height:400px;background:var(--bg2);border:1px solid var(--border);display:block;cursor:crosshair}
+canvas.tsc.adv{height:480px;border-color:var(--amber);box-shadow:0 0 16px rgba(212,137,26,0.08)}
+.tctrl{display:flex;gap:12px;padding:7px 11px;background:var(--panel2);border:1px solid var(--border2);border-top:none;font-size:10px;flex-wrap:wrap}
+.tctrl label{display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--text3)}
+.tctrl label:hover{color:var(--text)}
+.ttp{position:absolute;background:rgba(10,12,10,0.96);border:1px solid var(--olive);border-left:2px solid var(--amber);color:var(--text);font-size:10px;padding:9px 13px;pointer-events:none;display:none;z-index:10;box-shadow:0 0 20px rgba(0,0,0,0.8);min-width:200px}
+.ttp .th{color:var(--amber2);font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;margin-bottom:5px;padding-bottom:3px;border-bottom:1px solid var(--border2)}
+.ttp .tr{display:flex;justify-content:space-between;gap:14px;padding:1px 0}
+.ttp .tr span:last-child{color:var(--olive3)}
+.prjbar{display:flex;align-items:center;gap:10px;padding:9px 13px;background:rgba(26,54,26,0.3);border:1px solid var(--border);margin-bottom:14px;flex-wrap:wrap}
+.pn{flex:1;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--olive3);font-family:'Orbitron',monospace;font-size:13px;font-weight:500;outline:none;padding:2px 0;min-width:160px}
+.pn::placeholder{color:var(--text3)}
+.ltog{display:flex}
+.ltog button{padding:4px 10px;background:transparent;border:1px solid var(--dim);color:var(--text3);font-size:9px;cursor:pointer;letter-spacing:.1em;font-family:'Share Tech Mono',monospace}
+.ltog button.active{background:var(--olive);color:var(--bg);border-color:var(--olive)}
+.cgrid{display:grid;gap:10px;margin-bottom:14px}
+.cgrid.c2{grid-template-columns:1fr 1fr}
+.cgrid.c3{grid-template-columns:1fr 1fr 1fr}
+.cgrid.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.cgrid{grid-template-columns:1fr !important}}
+.ccard{border:1px solid var(--border);background:var(--panel2);padding:11px;position:relative}
+.ccard::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--olive),transparent)}
+.ccard.act{border-color:var(--olive3)}
+.cch{display:flex;align-items:center;gap:7px;margin-bottom:7px;padding-bottom:6px;border-bottom:1px solid var(--border2)}
+.clt{width:21px;height:21px;background:var(--olive);color:var(--bg);display:grid;place-items:center;font-family:'Orbitron',monospace;font-weight:700;font-size:10px;flex-shrink:0}
+.ccard.act .clt{background:var(--amber)}
+.cch input{flex:1;background:transparent;border:none;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;outline:none}
+.cax{display:flex;gap:3px}
+.cax button{background:transparent;border:1px solid var(--dim);color:var(--text3);padding:2px 6px;font-size:9px;cursor:pointer}
+.cax button:hover{color:var(--text);border-color:var(--text3)}
+.cetag{font-size:8px;letter-spacing:.18em;color:var(--olive2);text-transform:uppercase;margin-bottom:7px}
+.ckpis{display:grid;grid-template-columns:1fr 1fr;gap:4px 11px;margin-bottom:8px}
+.ckpi .lbl{font-size:7px;letter-spacing:.14em;color:var(--text3);text-transform:uppercase}
+.ckpi .val{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--olive3);line-height:1.1}
+.ckpi .un{font-size:7px;color:var(--text3)}
+canvas.mts{width:100%;height:90px;background:var(--bg2);border:1px solid var(--border2);display:block}
+.acb{border:1px dashed var(--dim);background:transparent;color:var(--text3);display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-weight:600;letter-spacing:.18em;font-size:12px;min-height:160px;cursor:pointer;text-transform:uppercase}
+.acb:hover{border-color:var(--olive);color:var(--olive3)}
+.cmpt{width:100%;border-collapse:collapse;font-size:11px;font-family:'Share Tech Mono',monospace}
+.cmpt th{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3);padding:6px 9px;border-bottom:1px solid var(--olive);text-align:right;background:var(--panel2)}
+.cmpt th:first-child{text-align:left}
+.cmpt td{padding:6px 9px;border-bottom:1px solid var(--border2);text-align:right}
+.cmpt td:first-child{text-align:left;color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:600}
+.du{color:#27ae60}.dd{color:#c0392b}
+.prow{display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:9px;align-items:end;margin-bottom:9px}
+.prow .c label{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);display:block;margin-bottom:3px}
+.prow input,.prow select{background:var(--bg2);border:1px solid var(--border);color:var(--olive3);font-family:'Share Tech Mono',monospace;font-size:11px;padding:5px 6px;width:100%;outline:none}
+#pChartWrap{position:relative;width:100%;height:240px}#pChart{position:absolute;inset:0;width:100%!important;height:100%!important}
+.aout{background:rgba(212,137,26,0.07);border:1px solid rgba(212,137,26,0.3);border-left:3px solid var(--amber);padding:13px 16px;margin-bottom:18px}
+.aout .at{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:var(--amber2);text-transform:uppercase;margin-bottom:7px}
+.aout p{font-size:11px;color:var(--text2);line-height:1.6}
+.aout .ref{font-size:9px;color:var(--text3);margin-top:7px;padding-top:7px;border-top:1px solid rgba(212,137,26,0.2)}
+.aout .ref b{color:var(--amber)}
+.avs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.avc{border:1px solid var(--border);padding:11px 13px;background:var(--panel2)}
+.avc .hd{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border2)}
+.avc.bad .hd{color:var(--red2)}.avc.good .hd{color:var(--green2)}
+.avc ul{list-style:none}
+.avc ul li{font-size:10px;color:var(--text2);padding:2px 0;border-bottom:1px dashed rgba(42,61,42,0.3);display:flex;gap:7px}
+.avc.bad ul li::before{content:'✗';color:var(--red2);flex-shrink:0}
+.avc.good ul li::before{content:'✓';color:var(--green2);flex-shrink:0}
+.gread{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--border);margin-bottom:11px}
+.gc{padding:7px 9px;border-right:1px solid var(--border2);background:var(--panel2)}
+.gc:last-child{border-right:none}
+.gc .gl{font-size:7px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;margin-bottom:2px}
+.gc .gv{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--amber2)}
+.gc .gu{font-size:7px;color:var(--text3)}
+.dcg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--amber);margin-top:14px}
+.dcc{padding:9px 11px;border-right:1px solid var(--border2);background:var(--panel2)}
+.dcc:last-child{border-right:none}
+.dcc .dl{font-size:7px;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;margin-bottom:2px}
+.dcc .db{font-family:'Orbitron',monospace;font-size:12px;color:var(--text2)}
+.dcc .da{font-family:'Orbitron',monospace;font-size:12px;color:var(--amber2)}
+.dcc .dd2{font-size:9px;font-family:'Share Tech Mono',monospace;margin-top:3px}
+.warn{font-size:10px;padding:6px 10px;margin:7px 0;border-left:2px solid var(--amber);background:rgba(212,137,26,0.08);color:var(--amber2);display:none}
+.warn.show{display:block}
+.ipill{display:inline-block;font-size:8px;letter-spacing:.14em;padding:2px 7px;border:1px solid var(--olive);color:var(--olive3);background:rgba(107,124,62,0.12);text-transform:uppercase;margin-bottom:7px}
+.gcol{display:flex;flex-direction:column;gap:14px}
+.mt14{margin-top:14px}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal-ov.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--olive);box-shadow:0 0 40px rgba(107,124,62,0.2);max-width:520px;width:100%;padding:22px;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Orbitron',monospace;font-weight:700;font-size:16px;color:var(--olive3);letter-spacing:.1em;margin-bottom:4px}
+.modal .sub{font-size:10px;color:var(--text3);margin-bottom:16px;letter-spacing:.05em;border-bottom:1px solid var(--border);padding-bottom:12px}
+.gtbl{width:100%;border-collapse:collapse;margin-bottom:14px}
+.gtbl th,.gtbl td{padding:6px 8px;border-bottom:1px solid var(--border2);font-size:11px}
+.gtbl th{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3);background:var(--panel2)}
+.gtbl td input{background:var(--bg3);border:1px solid var(--border);color:var(--olive3);font-family:'Share Tech Mono',monospace;font-size:11px;padding:3px 5px;width:75px;text-align:right;outline:none}
+.gmb{display:flex;gap:0;margin-bottom:14px}
+.gmb button{flex:1;padding:7px;background:transparent;border:1px solid var(--border);color:var(--text3);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+.gmb button.active{background:var(--olive);color:var(--bg)}
+.mact{display:flex;gap:7px;justify-content:flex-end;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+/* SMOOTH SCROLLING & PAGE TRANSITIONS */
+html{scroll-behavior:smooth}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--olive);border-radius:4px;transition:all var(--transition)}
+::-webkit-scrollbar-thumb:hover{background:var(--olive3);box-shadow:0 0 8px rgba(107,124,62,0.4)}
+.page{animation:fadeIn 400ms cubic-bezier(0.32,0.72,0,1)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CONSTRAINT VALIDATION SYSTEM ── */
+.vbox{border:1px solid var(--border);background:var(--panel2);margin-bottom:14px;overflow:hidden}
+.vbox-hd{display:flex;align-items:center;justify-content:space-between;padding:7px 11px;background:var(--panel2);border-bottom:1px solid var(--border2);cursor:pointer;user-select:none}
+.vbox-hd .vt{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
+.vbox-hd .vtag{font-size:8px;letter-spacing:.18em;color:var(--text3);text-transform:uppercase}
+.vbox-body{padding:10px 11px;display:flex;flex-direction:column;gap:4px}
+.vitem{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:start;padding:5px 8px;border:1px solid transparent;font-size:10px;line-height:1.4;animation:vslide .2s ease}
+@keyframes vslide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.vitem.HARD_FAIL{border-color:rgba(192,57,43,0.4);background:rgba(139,32,32,0.15)}
+.vitem.WARNING{border-color:rgba(212,137,26,0.3);background:rgba(212,137,26,0.07)}
+.vitem.INFO{border-color:rgba(39,174,96,0.25);background:rgba(39,174,96,0.06)}
+.vitem.AUTO_FIX{border-color:rgba(90,106,74,0.3);background:rgba(42,61,42,0.15)}
+.vicon{font-size:13px;line-height:1;margin-top:1px;flex-shrink:0}
+.vitem.HARD_FAIL .vicon{color:var(--red2)}
+.vitem.WARNING .vicon{color:var(--amber2)}
+.vitem.INFO .vicon{color:var(--green2)}
+.vitem.AUTO_FIX .vicon{color:var(--text3)}
+.vmsg{flex:1}
+.vmsg .vtitle{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;margin-bottom:1px}
+.vitem.HARD_FAIL .vtitle{color:var(--red2)}
+.vitem.WARNING .vtitle{color:var(--amber2)}
+.vitem.INFO .vtitle{color:var(--green2)}
+.vitem.AUTO_FIX .vtitle{color:var(--text3)}
+.vmsg .vdetail{font-size:9px;color:var(--text2);line-height:1.5}
+.vmsg .vlaw{font-size:8px;color:var(--text3);margin-top:2px;padding-top:2px;border-top:1px dashed rgba(90,106,74,0.3);letter-spacing:.05em}
+.vbadge{font-size:7px;letter-spacing:.18em;font-family:'Rajdhani',sans-serif;font-weight:700;padding:1px 5px;border:1px solid;flex-shrink:0;margin-top:2px}
+.vitem.HARD_FAIL .vbadge{color:var(--red2);border-color:var(--red)}
+.vitem.WARNING .vbadge{color:var(--amber2);border-color:var(--amber)}
+.vitem.INFO .vbadge{color:var(--green2);border-color:var(--green2)}
+.vitem.AUTO_FIX .vbadge{color:var(--text3);border-color:var(--dim)}
+.vclear{font-size:9px;color:var(--green2);padding:8px 10px;display:flex;align-items:center;gap:6px;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.15em}
+.vstat-row{display:flex;gap:6px;flex-wrap:wrap;padding:6px 11px 8px;border-top:1px solid var(--border2)}
+.vstat{display:flex;align-items:center;gap:5px;font-size:8px;letter-spacing:.15em;font-family:'Rajdhani',sans-serif;font-weight:700;text-transform:uppercase}
+.vstat .vn{font-family:'Orbitron',monospace;font-size:11px;font-weight:700}
+.vstat.fail .vn{color:var(--red2)}
+.vstat.warn .vn{color:var(--amber2)}
+.vstat.info .vn{color:var(--green2)}
+/* Live field coloring */
+.field input.v-warn{border-color:var(--amber)!important;box-shadow:0 0 4px rgba(212,137,26,0.3)!important}
+.field input.v-fail{border-color:var(--red2)!important;box-shadow:0 0 4px rgba(192,57,43,0.3)!important;color:var(--red2)!important}
+.field input.v-ok{border-color:var(--green2)!important}
+/* Post-solution panel */
+.post-val{border:1px solid var(--border);background:var(--panel2);margin-top:11px}
+.post-val .ph{border-bottom:1px solid var(--border2)}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.pvc{padding:8px 10px;border-right:1px solid var(--border2);border-bottom:1px solid var(--border2)}
+.pvc:nth-child(3n){border-right:none}
+.pvc .pvl{font-size:7px;letter-spacing:.16em;color:var(--text3);text-transform:uppercase;margin-bottom:3px}
+.pvc .pvv{font-family:'Orbitron',monospace;font-size:12px;font-weight:700}
+.pvc .pvv.ok{color:var(--green2)}
+.pvc .pvv.warn{color:var(--amber2)}
+.pvc .pvv.fail{color:var(--red2)}
+.pvc .pvu{font-size:7px;color:var(--text3);margin-top:1px}
+.pvc .pvchk{font-size:8px;margin-top:2px}
+.pvc .pvchk.ok{color:var(--green2)}
+.pvc .pvchk.warn{color:var(--amber2)}
+.pvc .pvchk.fail{color:var(--red2)}
+</style></head><body>
+
+<div class="modal-ov" id="gasModal">
+<div class="modal">
+  <h3>// GAS PROPERTIES</h3>
+  <p class="sub">TWO-REGION AIR-STANDARD — BABU CH.7 DEFAULTS. OVERRIDE IF REQUIRED.</p>
+  <div class="gmb" id="gMRow">
+    <button data-m="single">SINGLE</button>
+    <button data-m="tworegion" class="active">TWO-REGION (BABU)</button>
+    <button data-m="variable">VARIABLE Cp(T)</button>
+  </div>
+  <table class="gtbl">
+    <thead><tr><th>Region</th><th>gamma</th><th>Cp kJ/kg*K</th><th>R J/kg*K</th></tr></thead>
+    <tbody>
+      <tr><td><b style="color:var(--olive3)">COLD</b> sta 0-3</td>
+          <td><input id="ggC" type="number" step="0.01" value="1.40"></td>
+          <td><input id="gcC" type="number" step="0.001" value="1.005"></td>
+          <td><input id="grC" type="number" step="1" value="287"></td></tr>
+      <tr><td><b style="color:var(--amber2)">HOT</b> sta 4-9</td>
+          <td><input id="ggH" type="number" step="0.001" value="1.333"></td>
+          <td><input id="gcH" type="number" step="0.001" value="1.148"></td>
+          <td><input id="grH" type="number" step="1" value="287"></td></tr>
+    </tbody>
+  </table>
+  <div class="field"><label><span class="sym">H_fuel</span> heating value <span class="un">kJ/kg</span></label>
+    <input type="number" id="ghF" value="45000" step="100"></div>
+  <div class="mact">
+    <button class="btn btn-g btn-sm" onclick="GAS.reset()">RESET</button>
+    <button class="btn btn-sm" onclick="GAS.accept()">ACCEPT</button>
+  </div>
+</div></div>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div><div class="logo">THRUST<span>LAB</span></div><div class="rev">MK.II // REV 2025.05</div></div>
+  </div>
+  <div class="nav-tabs">
+    <button class="active" onclick="switchPage('std')" id="tStd"><span class="dot"></span>STD ANALYSIS</button>
+    <button class="adv" onclick="switchPage('adv')" id="tAdv"><span class="dot"></span>ADVANCED INTEL</button>
+  </div>
+  <div class="nav-right">
+    <div class="led-wrap"><div class="led on"></div>SOLVER READY</div>
+    <div class="led-wrap"><div class="led amb"></div>REAL-GAS</div>
+    <button class="btn btn-g btn-sm" onclick="GAS.open()">GEAR GAS CONFIG</button>
+  </div>
+</nav>
+
+<div class="page active" id="pageStd">
+  <div class="mhd">
+    <div><div class="cls">FOR TRAINING USE ONLY</div></div>
+    <div>
+      <h2>// STANDARD THERMODYNAMIC ANALYSIS</h2>
+      <div class="ml">BABU FUNDAMENTALS OF PROPULSION CH.7 // S7.5 AND S7.8 // VALIDATED EX 7.1 CF6-50C2</div>
+    </div>
+    <div class="si">Station: <span class="h">BABU CONVENTION</span><br>Gas model: <span class="h" id="gasLbl">TWO-REGION</span></div>
+  </div>
+  <div class="eng-sel" id="engSel">
+    <button class="eb active" data-e="idealTurbojet">I IDEAL TJ</button>
+    <button class="eb" data-e="realTurbojet">II REAL TJ</button>
+    <button class="eb" data-e="afterburnerTurbojet">III TJ+AB</button>
+    <button class="eb" data-e="idealTurbofan">IV IDEAL TF</button>
+    <button class="eb" data-e="twinSpoolTurbofan">V TWIN-SPOOL TF</button>
+  </div>
+  <div class="prjbar">
+    <input type="text" class="pn" id="projName" value="Worked Example 7.1" placeholder="Project name">
+    <div class="ltog" id="ltog">
+      <button data-c="1">1UP</button><button data-c="2" class="active">2UP</button>
+      <button data-c="3">3UP</button><button data-c="4">4UP</button>
+    </div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="PROJECT.save()">SAVE</button>
+      <button class="btn btn-g btn-sm" onclick="PROJECT.load()">LOAD</button>
+      <button class="btn btn-g btn-sm" onclick="PROJECT.exportJ()">EXPORT</button>
+      <button class="btn btn-g btn-sm" onclick="PROJECT.importJ()">IMPORT</button>
+      <button class="btn btn-g btn-sm" onclick="PROJECT.reset()">NEW</button>
+    </div>
+    <span style="font-size:9px;color:var(--text3);margin-left:auto">ACTIVE CONFIG: <span style="color:var(--olive3)" id="actLtr">A</span></span>
+  </div>
+  <div class="g2" style="margin-bottom:14px">
+    <div class="panel">
+      <div class="ph"><div class="t">INPUT <span id="engTitle">IDEAL TURBOJET</span></div><div class="tg">CFG <span id="cfgLtr">A</span></div></div>
+      <div class="pb">
+        <div class="ssep">Flight Conditions</div>
+        <div class="field"><label><span class="sym">M_a</span> Mach number</label><input type="number" id="Ma" value="0" step="0.01"></div>
+        <div class="field"><label><span class="sym">alt</span> Altitude <span class="un">m</span></label><input type="number" id="altitude" value="0" step="100"></div>
+        <div class="field"><label><span class="sym">T_a</span> Ambient temp <span class="un">K</span></label><input type="number" id="Ta" value="288" step="1"></div>
+        <div class="field"><label><span class="sym">P_a</span> Ambient pressure <span class="un">kPa</span></label><input type="number" id="Pa" value="100" step="1"></div>
+        <div class="field"><label><span class="sym">m_dot</span> Air mass flow <span class="un">kg/s</span></label><input type="number" id="mdot" value="670" step="1"></div>
+        <div class="ssep" style="margin-top:9px">Operating Conditions</div>
+        <div id="opF"></div>
+        <div class="ssep" id="effSep" style="margin-top:9px">Component Efficiencies</div>
+        <div id="effF"></div>
+        <div class="warn" id="wBox"></div>
+        <div style="margin-top:11px;display:flex;flex-direction:column;gap:5px">
+          <button class="btn btn-fire" onclick="UI.solve()">FIRE SOLVER</button>
+          <button class="btn btn-g btn-sm" style="width:100%" onclick="UI.useISA()">USE ISA ATMOSPHERE</button>
+        </div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="panel">
+        <div class="ph"><div class="t">PERFORMANCE OUTPUT</div><div class="tg" id="rTs">NOT SOLVED</div></div>
+        <div class="krow">
+          <div class="kpi"><div class="kpi-lbl">SPEC THRUST</div><div class="kpi-val m" id="kF">--</div><div class="kpi-unit">N*s/kg</div><div class="kbar"><div class="kfill" id="bF"></div></div></div>
+          <div class="kpi"><div class="kpi-lbl">TOTAL THRUST</div><div class="kpi-val m a" id="kT">--</div><div class="kpi-unit">kN</div><div class="kbar"><div class="kfill" id="bT" style="background:var(--amber)"></div></div></div>
+          <div class="kpi"><div class="kpi-lbl">TSFC</div><div class="kpi-val m" id="kTSFC">--</div><div class="kpi-unit">kg/h*N</div><div class="kbar"><div class="kfill" id="bTSFC"></div></div></div>
+          <div class="kpi"><div class="kpi-lbl">FUEL FLOW</div><div class="kpi-val m" id="kMf">--</div><div class="kpi-unit">kg/s</div><div class="kbar"><div class="kfill" id="bMf"></div></div></div>
+          <div class="kpi"><div class="kpi-lbl">ETA OVERALL</div><div class="kpi-val m" id="kEo">--</div><div class="kpi-unit">--</div><div class="kbar"><div class="kfill" id="bEo"></div></div></div>
+          <div class="kpi"><div class="kpi-lbl">EXIT VEL</div><div class="kpi-val m" id="kVe">--</div><div class="kpi-unit">m/s</div><div class="kbar"><div class="kfill" id="bVe"></div></div></div>
+        </div>
+      </div>
+      <div class="g2s">
+        <div class="panel">
+          <div class="ph"><div class="t">STATION DATA</div><div class="tg">BABU NUMBERING</div></div>
+          <div style="overflow-x:auto">
+            <table class="stbl" id="staT">
+              <thead><tr><th style="text-align:left">Station</th><th>T0[K]</th><th>P0[kPa]</th><th>T[K]</th><th>P[kPa]</th><th>V[m/s]</th></tr></thead>
+              <tbody><tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px">AWAITING SOLUTION</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="t">T-s DIAGRAM</div><div class="tg">QUANTITATIVE // HOVER</div></div>
+          <div style="position:relative">
+            <canvas class="tsc" id="tsC"></canvas>
+            <div class="ttp" id="tsTip"></div>
+          </div>
+          <div class="tctrl">
+            <label><input type="checkbox" id="chkI" checked> Isobars</label>
+            <label><input type="checkbox" id="chkL" checked> Labels</label>
+            <label><input type="checkbox" id="chkS"> Stagnation states</label>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="t">PARAMETRIC SWEEP</div><div class="tg">SINGLE-VARIABLE</div></div>
+        <div class="pb">
+          <div class="prow">
+            <div class="c"><label>VARY</label><select id="swV"></select></div>
+            <div class="c"><label>OUTPUT</label>
+              <select id="swO">
+                <option value="F_per_m">Spec Thrust N*s/kg</option>
+                <option value="TSFC">TSFC kg/h*N</option>
+                <option value="thrust">Thrust kN</option>
+                <option value="eta_o">eta overall</option>
+                <option value="eta_p">eta prop</option>
+                <option value="Ve">Exit Vel m/s</option>
+                <option value="mdot_f">Fuel kg/s</option>
+              </select>
+            </div>
+            <div class="c"><label>MIN</label><input type="number" id="swMin" style="width:75px"></div>
+            <div class="c"><label>MAX</label><input type="number" id="swMax" style="width:75px"></div>
+            <div class="c"><label>&nbsp;</label><button class="btn btn-sm" onclick="SWEEP.run()">RUN</button></div>
+          </div>
+          <div id="pChartWrap"><canvas id="pChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- CONSTRAINT VALIDATION PANEL (STD) -->
+  <div id="vPanelStd" class="vbox mt14" style="display:none">
+    <div class="vbox-hd" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
+      <div class="vt"><span id="vIconStd">⚡</span>&nbsp;CONSTRAINT DIAGNOSTICS</div>
+      <div style="display:flex;align-items:center;gap:14px"><div id="vStatRowStd" style="display:flex;gap:10px"></div><div class="vtag">CLICK TO TOGGLE</div></div>
+    </div>
+    <div class="vbox-body" id="vBodyStd"></div>
+  </div>
+  <!-- POST-SOLUTION PANEL (STD) -->
+  <div id="pvPanelStd" class="post-val mt14" style="display:none">
+    <div class="ph"><div class="t">POST-SOLUTION VERIFICATION</div><div class="tg">ENERGY · ENTROPY · HARDWARE REALISM</div></div>
+    <div class="pv-grid" id="pvGridStd"></div>
+  </div>
+  <div class="panel mt14">
+    <div class="ph"><div class="t">CONFIG COMPARISON</div><button class="btn btn-sm" onclick="PROJECT.addCfg()">+ ADD</button></div>
+    <div class="pb">
+      <div class="cgrid c2" id="cfgGrid"></div>
+      <div id="cmpP" style="display:none">
+        <div class="ph" style="margin-top:12px;border:1px solid var(--border)"><div class="t">DELTA TABLE</div><div class="tg">VS CONFIG A (BASELINE)</div></div>
+        <div style="overflow-x:auto"><table class="cmpt" id="cmpT"></table></div>
+      </div>
+      <div id="ovP" style="display:none;margin-top:12px">
+        <div class="ph" style="border:1px solid var(--border)"><div class="t">OVERLAID T-s</div><div class="tg">ALL CONFIGS COLOR-CODED</div></div>
+        <canvas id="ovC" style="width:100%;height:340px;background:var(--bg2);border:1px solid var(--border);display:block"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="pageAdv">
+  <div class="mhd" style="border-color:var(--amber)">
+    <div><div class="cls" style="border-color:var(--amber);color:var(--amber2);background:rgba(212,137,26,0.2)">ADVANCED INTEL // UNRESTRICTED</div></div>
+    <div>
+      <h2 class="a">// REAL-GAS THERMODYNAMIC ANALYSIS</h2>
+      <div class="ml">ABANDONS BABU SIMPLIFICATIONS // NASA 7-COEFF POLYNOMIALS // POLYTROPIC EFF // SPECIES TRACKING // COOLING BLEED</div>
+    </div>
+    <div class="si">Gas: <span style="color:var(--amber2)">NASA McBride-Gordon</span><br>TM-2002-211556<br>Fuel: <span style="color:var(--amber2)">JET-A (C12H23)</span></div>
+  </div>
+  <div class="aout">
+    <div class="at">WARNING: REAL-GAS ANALYSIS // BABU ASSUMPTIONS ABANDONED</div>
+    <p>The standard Ch.7 analysis uses fixed gamma, fixed Cp, no species tracking, isentropic (not polytropic) efficiencies, and zero cooling bleed. This module replaces every one of those with research-grade methods. Results will differ from Babu because they are more physically accurate.</p>
+    <div class="ref"><b>References:</b> McBride and Gordon NASA TM-2002-211556 // Walsh and Fletcher Gas Turbine Performance 2e // Cumpsty Jet Propulsion // Mattingly Elements of Gas Turbine Propulsion</div>
+  </div>
+  <div class="avs">
+    <div class="avc bad">
+      <div class="hd">BABU SIMPLIFICATIONS (CH.7)</div>
+      <ul>
+        <li>Fixed gamma = 1.4 cold / 1.333 hot throughout</li>
+        <li>Fixed Cp = 1.005 / 1.148 kJ/kg*K</li>
+        <li>No combustion species tracking</li>
+        <li>Isentropic efficiency -- wrong for multi-stage</li>
+        <li>Zero turbine cooling bleed fraction</li>
+        <li>Air as single ideal gas, no FAR dependence</li>
+        <li>Enthalpy: h = Cp*T with no absolute reference</li>
+      </ul>
+    </div>
+    <div class="avc good">
+      <div class="hd">THIS MODULE -- RESEARCH-GRADE</div>
+      <ul>
+        <li>gamma(T, FAR) computed from NASA polynomial Cp(T)</li>
+        <li>Cp(T, FAR) fully variable -- correct at all temperatures</li>
+        <li>Species mass fractions N2 O2 CO2 H2O tracked</li>
+        <li>Polytropic efficiency -- correct for multi-stage machines</li>
+        <li>Turbine cooling bleed epsilon with hot-cold mixing</li>
+        <li>Mixture composition changes through engine</li>
+        <li>Absolute enthalpy from NASA thermodynamic curves</li>
+      </ul>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="panel a">
+      <div class="ph"><div class="t a">ADVANCED INPUTS</div><div class="tg">TWIN-SPOOL TURBOFAN</div></div>
+      <div class="pb">
+        <div class="ssep">Flight Conditions</div>
+        <div class="field"><label><span class="sym">M_a</span> Mach number</label><input type="number" id="aMa" value="0" step="0.01"></div>
+        <div class="field"><label><span class="sym">alt</span> Altitude <span class="un">m</span></label><input type="number" id="aAlt" value="0" step="100"></div>
+        <div class="field"><label><span class="sym">T_a</span> Ambient temp <span class="un">K</span></label><input type="number" id="aTa" value="288" step="1"></div>
+        <div class="field"><label><span class="sym">P_a</span> Ambient pressure <span class="un">kPa</span></label><input type="number" id="aPa" value="100" step="1"></div>
+        <div class="field"><label><span class="sym">m_dot</span> Air mass flow <span class="un">kg/s</span></label><input type="number" id="aMdot" value="670" step="1"></div>
+        <div class="ssep" style="margin-top:9px">Engine Parameters</div>
+        <div class="field"><label><span class="sym">B</span> Bypass ratio</label><input type="number" id="aBPR" value="4.31" step="0.1"></div>
+        <div class="field"><label><span class="sym">pi_f</span> Fan pressure ratio</label><input type="number" id="aFPR" value="1.7" step="0.05"></div>
+        <div class="field"><label><span class="sym">pi_c</span> Overall pressure ratio</label><input type="number" id="aPR" value="30.4" step="0.5"></div>
+        <div class="field"><label><span class="sym">T04</span> Turbine inlet temp <span class="un">K</span></label><input type="number" id="aT04" value="1500" step="50"></div>
+        <div class="ssep" style="margin-top:9px">Efficiencies -- POLYTROPIC (not isentropic)</div>
+        <div class="ipill">POLYTROPIC != ISENTROPIC // CORRECT FOR MULTI-STAGE</div>
+        <div class="field"><label><span class="sym">eta_inlet</span> Inlet stag press recovery</label><input type="number" id="aEtaI" value="0.98" step="0.005"></div>
+        <div class="field"><label><span class="sym">eta_fan_p</span> Fan polytropic eff</label><input type="number" id="aEtaFan" value="0.89" step="0.01"></div>
+        <div class="field"><label><span class="sym">eta_comp_p</span> Compressor polytropic eff</label><input type="number" id="aEtaC" value="0.90" step="0.01"></div>
+        <div class="field"><label><span class="sym">eta_turb_p</span> Turbine polytropic eff</label><input type="number" id="aEtaT" value="0.87" step="0.01"></div>
+        <div class="field"><label><span class="sym">eta_noz</span> Nozzle isentropic eff</label><input type="number" id="aEtaN" value="0.97" step="0.01"></div>
+        <div class="field"><label><span class="sym">eta_b</span> Combustion efficiency</label><input type="number" id="aEtaB" value="0.99" step="0.01"></div>
+        <div class="field"><label><span class="sym">dP_comb</span> Combustor pressure loss</label><input type="number" id="aDPb" value="0.05" step="0.01"></div>
+        <div class="ssep" style="margin-top:9px">Turbine Cooling Bleed</div>
+        <div class="ipill">NOT IN BABU // CRITICAL FOR MODERN HIGH-PR ENGINES</div>
+        <div class="field"><label><span class="sym">epsilon</span> Cooling bleed fraction <span class="un">of m_core</span></label><input type="number" id="aCool" value="0.15" step="0.01" min="0" max="0.4"></div>
+        <div class="warn" id="aWarn"></div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:5px">
+          <button class="btn btn-adv" onclick="ADV.solve()">ENGAGE REAL-GAS SOLVER</button>
+          <button class="btn btn-g btn-sm" style="width:100%" onclick="ADV.useISA()">USE ISA ATMOSPHERE</button>
+          <button class="btn btn-g btn-sm" style="width:100%" onclick="ADV.compareWithBabu()">COMPARE WITH BABU</button>
+        </div>
+      </div>
+    </div>
+    <div class="gcol">
+      <div class="panel a">
+        <div class="ph"><div class="t a">LIVE GAS PROPERTIES (NASA POLY)</div><div class="tg">VARIABLE GAMMA AND Cp AT CURRENT INPUTS</div></div>
+        <div class="gread">
+          <div class="gc"><div class="gl">Cp_air(Ta)</div><div class="gv" id="grCpA">--</div><div class="gu">J/kg*K</div></div>
+          <div class="gc"><div class="gl">gamma_air(Ta)</div><div class="gv" id="grGA">--</div></div>
+          <div class="gc"><div class="gl">Cp_prod(T04,FAR)</div><div class="gv" id="grCpH">--</div><div class="gu">J/kg*K</div></div>
+          <div class="gc"><div class="gl">gamma_prod(T04)</div><div class="gv" id="grGH">--</div></div>
+        </div>
+      </div>
+      <div class="panel a">
+        <div class="ph"><div class="t a">REAL-GAS PERFORMANCE</div><div class="tg" id="aRTs">NOT SOLVED</div></div>
+        <div class="krow">
+          <div class="kpi"><div class="kpi-lbl">SPEC THRUST</div><div class="kpi-val m a" id="aKF">--</div><div class="kpi-unit">N*s/kg</div></div>
+          <div class="kpi"><div class="kpi-lbl">TOTAL THRUST</div><div class="kpi-val m a" id="aKT">--</div><div class="kpi-unit">kN</div></div>
+          <div class="kpi"><div class="kpi-lbl">TSFC</div><div class="kpi-val m a" id="aKTS">--</div><div class="kpi-unit">kg/h*N</div></div>
+          <div class="kpi"><div class="kpi-lbl">FAR (f)</div><div class="kpi-val m a" id="aKFR">--</div><div class="kpi-unit">fuel/air</div></div>
+          <div class="kpi"><div class="kpi-lbl">ETA OVERALL</div><div class="kpi-val m a" id="aKEo">--</div><div class="kpi-unit">--</div></div>
+          <div class="kpi"><div class="kpi-lbl">GAMMA AT T04</div><div class="kpi-val m a" id="aKGH">--</div><div class="kpi-unit">vs 1.333 Babu</div></div>
+        </div>
+      </div>
+      <div class="panel a">
+        <div class="ph"><div class="t a">REAL-GAS T-s DIAGRAM</div><div class="tg">NASA s-deg(T,FAR) minus R*ln(P/Pref) // HOVER FOR DATA</div></div>
+        <div style="position:relative">
+          <canvas class="tsc adv" id="aTsC"></canvas>
+          <div class="ttp" id="aTsTip" style="border-color:var(--amber)"></div>
+        </div>
+        <div class="tctrl" style="border-color:var(--amber)">
+          <label><input type="checkbox" id="aChkI" checked> Isobars</label>
+          <label><input type="checkbox" id="aChkL" checked> Labels</label>
+          <label><input type="checkbox" id="aChkCp"> gamma and Cp on stations</label>
+        </div>
+      </div>
+      <div class="panel a">
+        <div class="ph"><div class="t a">REAL-GAS STATION DATA</div><div class="tg">VARIABLE GAMMA AND Cp AT EACH STATION</div></div>
+        <div style="overflow-x:auto">
+          <table class="stbl" id="aStaT">
+            <thead><tr><th style="text-align:left">Station</th><th>T0[K]</th><th>P0[kPa]</th><th>T[K]</th><th>P[kPa]</th>
+              <th style="color:var(--amber2)">Cp[J/kg*K]</th><th style="color:var(--amber2)">gamma</th><th>V[m/s]</th></tr></thead>
+            <tbody><tr><td colspan="8" style="text-align:center;color:var(--text3);padding:20px">ENGAGE SOLVER</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" id="dcP" style="display:none">
+        <div class="ph" style="border-bottom:1px solid var(--amber)"><div class="t a">REAL-GAS vs BABU DELTA</div><div class="tg">IMPACT OF EACH ASSUMPTION</div></div>
+        <div><div class="dcg" id="dcG"></div></div>
+      </div>
+      <!-- CONSTRAINT VALIDATION PANEL (ADV) -->
+      <div id="vPanelAdv" class="vbox" style="display:none">
+        <div class="vbox-hd" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'':'none'">
+          <div class="vt"><span id="vIconAdv">⚡</span>&nbsp;CONSTRAINT DIAGNOSTICS — REAL-GAS</div>
+          <div style="display:flex;align-items:center;gap:14px"><div id="vStatRowAdv" style="display:flex;gap:10px"></div><div class="vtag">CLICK TO TOGGLE</div></div>
+        </div>
+        <div class="vbox-body" id="vBodyAdv"></div>
+      </div>
+      <!-- POST-SOLUTION PANEL (ADV) -->
+      <div id="pvPanelAdv" class="post-val" style="display:none">
+        <div class="ph" style="border-bottom:1px solid var(--amber)"><div class="t a">POST-SOLUTION VERIFICATION</div><div class="tg">ENERGY · ENTROPY · SPECIES · HARDWARE</div></div>
+        <div class="pv-grid" id="pvGridAdv"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+'use strict';
+// ═════════ PAGE SWITCH ═════════
+function switchPage(id){
+  ['Std','Adv'].forEach(p=>document.getElementById('page'+p).classList.toggle('active',p.toLowerCase()===id));
+  document.getElementById('tStd').classList.toggle('active',id==='std');
+  document.getElementById('tAdv').classList.toggle('active',id==='adv');
+}
+// ═════════ GAS STANDARD ═════════
+const GAS={
+  mode:'tworegion',cold:{gamma:1.40,cp:1005,R:287},hot:{gamma:1.333,cp:1148,R:287},hFuel:45e6,
+  open(){document.getElementById('gasModal').classList.add('show')},
+  close(){document.getElementById('gasModal').classList.remove('show')},
+  accept(){
+    this.cold.gamma=+document.getElementById('ggC').value;
+    this.cold.cp=+document.getElementById('gcC').value*1000;
+    this.cold.R=+document.getElementById('grC').value;
+    this.hot.gamma=+document.getElementById('ggH').value;
+    this.hot.cp=+document.getElementById('gcH').value*1000;
+    this.hot.R=+document.getElementById('grH').value;
+    this.hFuel=+document.getElementById('ghF').value*1000;
+    document.getElementById('gasLbl').textContent=this.mode.toUpperCase();
+    this.close();
+  },
+  reset(){document.getElementById('ggC').value=1.40;document.getElementById('gcC').value=1.005;document.getElementById('grC').value=287;document.getElementById('ggH').value=1.333;document.getElementById('gcH').value=1.148;document.getElementById('grH').value=287;document.getElementById('ghF').value=45000;},
+  props(r){return r==='hot'?this.hot:this.cold}
+};
+document.getElementById('gasModal').addEventListener('click',e=>{if(e.target===e.currentTarget)GAS.close()});
+document.querySelectorAll('#gMRow button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#gMRow button').forEach(x=>x.classList.remove('active'));b.classList.add('active');GAS.mode=b.dataset.m;});
+// ═════════ ATM ═════════
+const ATM={at(h){const g=9.80665,R=287;if(h<=11000){const L=-0.0065,T0=288.15,P0=101325,T=T0+L*h;return{T,P:P0*Math.pow(T/T0,-g/(L*R))};}const T=216.65;return{T,P:22632*Math.exp(-g*(h-11000)/(R*T))};}};
+// ═════════ STAG ═════════
+const STAG={T0:(T,M,g)=>T*(1+0.5*(g-1)*M*M),P0:(P,M,g)=>P*Math.pow(1+0.5*(g-1)*M*M,g/(g-1))};
+// ═════════ STATION LABELS ═════════
+const SL={a:{num:'a',name:'AMBIENT',desc:'freestream'},'1':{num:'1',name:'INLET EXIT',desc:'fan/comp entry'},'2':{num:'2',name:'FAN/COMP EXIT',desc:'turbofan: fan · TJ: comp'},'3':{num:'3',name:'HP COMP EXIT',desc:'combustor entry'},'4':{num:'4',name:'COMBUSTOR EXIT',desc:'turbine inlet · TIT'},'5':{num:'5',name:'HP TURB EXIT',desc:'LP turbine entry'},'6':{num:'6',name:'LP TURB EXIT',desc:'hot nozzle entry'},'7':{num:'7',name:'AFTERBURNER EXIT',desc:'nozzle entry'},e:{num:'e',name:'HOT NOZZLE EXIT',desc:'core stream'},eC:{num:'eC',name:'COLD NOZZLE EXIT',desc:'bypass stream'}};
+// ═════════ SOLVERS ═════════
+const SOL={
+  _noz(P0,T0,Pa,en,gH,cpH,RH){
+    const Pc=P0*Math.pow(1-(1/en)*((gH-1)/(gH+1)),gH/(gH-1));
+    const Pe=Pa>Pc?Pa:Pc,ch=Pa<=Pc;
+    const Te=T0*(1-en*(1-Math.pow(Pe/P0,(gH-1)/gH)));
+    return{Pe,Te,Ve:Math.sqrt(2*cpH*(T0-Te)),choked:ch};
+  },
+  idealTurbojet(i){
+    const{Ma,Ta,Pa,mdot,PR,T04}=i;
+    const{gamma:gC,cp:cpC,R:RC}=GAS.props('cold');const{gamma:gH,cp:cpH,R:RH}=GAS.props('hot');
+    const PaPa=Pa*1000,Va=Ma*Math.sqrt(gC*RC*Ta);
+    const T0a=STAG.T0(Ta,Ma,gC),P0a=STAG.P0(PaPa,Ma,gC);
+    const T02=T0a*Math.pow(PR,(gC-1)/gC),P02=P0a*PR;
+    const T03=T04,P03=P02;
+    const T04r=T03-(cpC/cpH)*(T02-T0a),P04=P03*Math.pow(T04r/T03,gH/(gH-1));
+    const n=this._noz(P04,T04r,PaPa,1,gH,cpH,RH);
+    const Fp=n.choked?(n.Pe-PaPa)*(RH*n.Te/(n.Pe*n.Ve)):0;
+    const F=n.Ve-Va+Fp,thr=F*mdot/1000;
+    const mf=mdot*(cpH*T03-cpC*T02)/(GAS.hFuel-cpH*T03);
+    const TSFC=mf/(F*mdot)*3600,eta_o=Va>0?thr*1000*Va/(mf*GAS.hFuel):0,eta_p=Va>0?2*Va/(n.Ve+Va):0;
+    return{stations:{a:{T0:T0a,P0:P0a,T:Ta,P:PaPa,V:Va},'1':{T0:T0a,P0:P0a,T:Ta,P:PaPa,V:0},'2':{T0:T02,P0:P02,T:T02,P:P02,V:0},'3':{T0:T03,P0:P03,T:T03,P:P03,V:0},'4':{T0:T04r,P0:P04,T:T04r,P:P04,V:0},e:{T0:T04r,P0:P04,T:n.Te,P:n.Pe,V:n.Ve}},F_per_m:F,TSFC,thrust:thr,mdot_f:mf,eta_o,eta_p,Ve:n.Ve,warnings:n.choked?['Nozzle choked']:[]};
+  },
+  realTurbojet(i){
+    const{Ma,Ta,Pa,mdot,PR,T04,eta_i,eta_c,eta_t,eta_n,eta_b,eta_m,dPb}=i;
+    const{gamma:gC,cp:cpC,R:RC}=GAS.props('cold');const{gamma:gH,cp:cpH,R:RH}=GAS.props('hot');
+    const PaPa=Pa*1000,Va=Ma*Math.sqrt(gC*RC*Ta);
+    const T0a=STAG.T0(Ta,Ma,gC),P0a=STAG.P0(PaPa,Ma,gC);
+    const T01=T0a,P01=PaPa*Math.pow(1+eta_i*(T01/Ta-1),gC/(gC-1));
+    const P02=PR*P01,T02=T01*(1+(1/eta_c)*(Math.pow(PR,(gC-1)/gC)-1));
+    const T03=T04,P03=P02*(1-dPb);
+    const T04r=T03-(1/eta_m)*(cpC/cpH)*(T02-T01),P04=P03*Math.pow(1-(1/eta_t)*(1-T04r/T03),gH/(gH-1));
+    const n=this._noz(P04,T04r,PaPa,eta_n,gH,cpH,RH);
+    const Fp=n.choked?(n.Pe-PaPa)*(RH*n.Te/(n.Pe*n.Ve)):0;
+    const F=n.Ve-Va+Fp,thr=F*mdot/1000;
+    const mf=mdot*(cpH*T03-cpC*T02)/(GAS.hFuel-cpH*T03)/eta_b;
+    const TSFC=mf/(F*mdot)*3600,eta_o=Va>0?thr*1000*Va/(mf*GAS.hFuel):0,eta_p=Va>0?2*Va/(n.Ve+Va):0;
+    return{stations:{a:{T0:T0a,P0:P0a,T:Ta,P:PaPa,V:Va},'1':{T0:T01,P0:P01,T:T01,P:P01,V:0},'2':{T0:T02,P0:P02,T:T02,P:P02,V:0},'3':{T0:T03,P0:P03,T:T03,P:P03,V:0},'4':{T0:T04r,P0:P04,T:T04r,P:P04,V:0},e:{T0:T04r,P0:P04,T:n.Te,P:n.Pe,V:n.Ve}},F_per_m:F,TSFC,thrust:thr,mdot_f:mf,eta_o,eta_p,Ve:n.Ve,warnings:n.choked?['Nozzle choked']:[]};
+  },
+  afterburnerTurbojet(i){
+    const b=this.realTurbojet(i);
+    const{mdot,T07,dPab,eta_n,eta_b}=i;
+    const{gamma:gH,cp:cpH,R:RH}=GAS.props('hot');
+    const PaPa=i.Pa*1000,Va=b.stations.a.V;
+    const P04=b.stations['4'].P0,T04r=b.stations['4'].T0;
+    const P07=P04*(1-(dPab||0));
+    const n=this._noz(P07,T07,PaPa,eta_n,gH,cpH,RH);
+    b.stations['7']={T0:T07,P0:P07,T:T07,P:P07,V:0};
+    b.stations.e={T0:T07,P0:P07,T:n.Te,P:n.Pe,V:n.Ve};
+    const Fp=n.choked?(n.Pe-PaPa)*(RH*n.Te/(n.Pe*n.Ve)):0;
+    const F=n.Ve-Va+Fp,thr=F*mdot/1000;
+    const mfab=mdot*cpH*(T07-T04r)/(GAS.hFuel-cpH*T07);
+    const mf=b.mdot_f+mfab/(eta_b||1);
+    b.F_per_m=F;b.thrust=thr;b.mdot_f=mf;b.TSFC=mf/(F*mdot)*3600;
+    b.eta_o=Va>0?thr*1000*Va/(mf*GAS.hFuel):0;b.eta_p=Va>0?2*Va/(n.Ve+Va):0;b.Ve=n.Ve;
+    return b;
+  },
+  idealTurbofan(i){return this.twinSpoolTurbofan({...i,eta_i:1,eta_fan:1,eta_c:1,eta_t:1,eta_n:1,eta_b:1,eta_m:1,dPb:0});},
+  twinSpoolTurbofan(i){
+    const{Ma,Ta,Pa,mdot,BPR,FPR,PR,T04,eta_i,eta_fan,eta_c,eta_t,eta_n,eta_b,eta_m,dPb}=i;
+    const{gamma:gC,cp:cpC,R:RC}=GAS.props('cold');const{gamma:gH,cp:cpH,R:RH}=GAS.props('hot');
+    const PaPa=Pa*1000,Va=Ma*Math.sqrt(gC*RC*Ta);
+    const T0a=STAG.T0(Ta,Ma,gC),P0a=STAG.P0(PaPa,Ma,gC);
+    const T01=T0a,P01=PaPa*Math.pow(1+eta_i*(T01/Ta-1),gC/(gC-1));
+    const P02=FPR*P01,T02=T01*(1+(1/eta_fan)*(Math.pow(FPR,(gC-1)/gC)-1));
+    const P03=PR*P01,T03=T02*(1+(1/eta_c)*(Math.pow(PR/FPR,(gC-1)/gC)-1));
+    const P04=P03*(1-dPb);
+    const T05=T04-(1/eta_m)*(cpC/cpH)*(T03-T02),P05=P04*Math.pow(1-(1/eta_t)*(1-T05/T04),gH/(gH-1));
+    const T06=T05-(1/eta_m)*(BPR+1)*(cpC/cpH)*(T02-T01),P06=P05*Math.pow(1-(1/eta_t)*(1-T06/T05),gH/(gH-1));
+    const nH=this._noz(P06,T06,PaPa,eta_n,gH,cpH,RH);
+    const nC=this._noz(P02,T02,PaPa,eta_n,gC,cpC,RC);
+    const FcM=(nH.Ve-Va)/(BPR+1),FcP=nH.choked?(nH.Pe-PaPa)*(RH*nH.Te/(nH.Pe*nH.Ve))/(BPR+1):0;
+    const FfM=BPR*(nC.Ve-Va)/(BPR+1),FfP=nC.choked?BPR*(nC.Pe-PaPa)*(RC*nC.Te/(nC.Pe*nC.Ve))/(BPR+1):0;
+    const Fc=FcM+FcP,Ff=FfM+FfP,F=Fc+Ff,thr=F*mdot/1000;
+    const mH=mdot/(BPR+1),mf=mH*(cpH*T04-cpC*T03)/(GAS.hFuel-cpH*T04)/eta_b;
+    const TSFC=mf/(F*mdot)*3600,Ve_a=(nH.Ve+BPR*nC.Ve)/(BPR+1);
+    const eta_o=Va>0?thr*1000*Va/(mf*GAS.hFuel):0,eta_p=Va>0?2*Va/(Ve_a+Va):0;
+    const w=[];if(nH.choked)w.push('Hot nozzle choked');if(nC.choked)w.push('Cold nozzle choked');
+    return{stations:{a:{T0:T0a,P0:P0a,T:Ta,P:PaPa,V:Va},'1':{T0:T01,P0:P01,T:T01,P:P01,V:0},'2':{T0:T02,P0:P02,T:T02,P:P02,V:0},'3':{T0:T03,P0:P03,T:T03,P:P03,V:0},'4':{T0:T04,P0:P04,T:T04,P:P04,V:0},'5':{T0:T05,P0:P05,T:T05,P:P05,V:0},'6':{T0:T06,P0:P06,T:T06,P:P06,V:0},e:{T0:T06,P0:P06,T:nH.Te,P:nH.Pe,V:nH.Ve},eC:{T0:T02,P0:P02,T:nC.Te,P:nC.Pe,V:nC.Ve}},F_per_m:F,TSFC,thrust:thr,thrust_core:Fc*mdot/1000,thrust_fan:Ff*mdot/1000,mdot_f:mf,eta_o,eta_p,Ve:Ve_a,Ve_H:nH.Ve,Ve_C:nC.Ve,warnings:w};
+  }
+};
+// ═════════ ENGINE CONFIG ═════════
+const EC={
+  idealTurbojet:{title:'IDEAL TURBOJET',solver:'idealTurbojet',showEff:false,
+    op:[{id:'PR',lbl:'π_c · compressor PR',v:10,s:.5},{id:'T04',lbl:'T₀,₃ · turbine entry K',v:1500,s:50}],eff:[],
+    sw:['PR','T04','Ma','altitude','Ta','Pa','mdot']},
+  realTurbojet:{title:'REAL TURBOJET',solver:'realTurbojet',showEff:true,
+    op:[{id:'PR',lbl:'π_c · compressor PR',v:12,s:.5},{id:'T04',lbl:'T₀,₃ · turbine entry K',v:1150,s:50}],
+    eff:[{id:'eta_i',lbl:'η_inlet',v:.85},{id:'eta_c',lbl:'η_comp',v:.92},{id:'eta_t',lbl:'η_turbine',v:.90},{id:'eta_n',lbl:'η_nozzle',v:.97},{id:'eta_b',lbl:'η_comb',v:.99},{id:'eta_m',lbl:'η_mech',v:.95},{id:'dPb',lbl:'ΔP_comb',v:.05}],
+    sw:['PR','T04','Ma','altitude','eta_c','eta_t']},
+  afterburnerTurbojet:{title:'TURBOJET + AFTERBURNER',solver:'afterburnerTurbojet',showEff:true,
+    op:[{id:'PR',lbl:'π_c',v:11.5,s:.5},{id:'T04',lbl:'T₀,₃ turbine inlet K',v:1150,s:50},{id:'T07',lbl:'T₀,₅ AB exit K',v:1666,s:50},{id:'dPab',lbl:'ΔP_AB',v:.1}],
+    eff:[{id:'eta_i',lbl:'η_inlet',v:.85},{id:'eta_c',lbl:'η_comp',v:.92},{id:'eta_t',lbl:'η_turbine',v:.90},{id:'eta_n',lbl:'η_nozzle',v:.97},{id:'eta_b',lbl:'η_comb',v:.99},{id:'eta_m',lbl:'η_mech',v:.95},{id:'dPb',lbl:'ΔP_comb',v:.05}],
+    sw:['PR','T04','T07','Ma','altitude']},
+  idealTurbofan:{title:'IDEAL TURBOFAN',solver:'idealTurbofan',showEff:false,
+    op:[{id:'BPR',lbl:'B · bypass ratio',v:4.31,s:.1},{id:'FPR',lbl:'π_f · fan PR',v:1.7,s:.05},{id:'PR',lbl:'π_c · overall PR',v:30.4,s:.5},{id:'T04',lbl:'T₀,₄ turbine inlet K',v:1500,s:50}],eff:[],
+    sw:['BPR','FPR','PR','T04','Ma','altitude','mdot']},
+  twinSpoolTurbofan:{title:'TWIN-SPOOL TURBOFAN',solver:'twinSpoolTurbofan',showEff:true,
+    op:[{id:'BPR',lbl:'B · bypass ratio',v:4.31,s:.1},{id:'FPR',lbl:'π_f · fan PR',v:1.7,s:.05},{id:'PR',lbl:'π_c · overall PR',v:30.4,s:.5},{id:'T04',lbl:'T₀,₄ turbine inlet K',v:1500,s:50}],
+    eff:[{id:'eta_i',lbl:'η_inlet',v:.85},{id:'eta_fan',lbl:'η_fan',v:.92},{id:'eta_c',lbl:'η_comp',v:.92},{id:'eta_t',lbl:'η_turbine',v:.90},{id:'eta_n',lbl:'η_nozzle',v:.97},{id:'eta_b',lbl:'η_comb',v:.99},{id:'eta_m',lbl:'η_mech',v:.95},{id:'dPb',lbl:'ΔP_comb',v:.05}],
+    sw:['BPR','FPR','PR','T04','Ma','altitude','eta_fan','eta_c','eta_t']}
+};
+// ═════════ T-S DIAGRAM ═════════
+const TS={
+  c:null,ctx:null,result:null,eng:null,showIso:true,showLbl:true,showSta:false,
+  pts:[],W:0,H:0,M:{l:56,r:24,t:26,b:44},tipId:'tsTip',
+  init(id,tipId){
+    this.c=document.getElementById(id);this.ctx=this.c.getContext('2d');
+    if(tipId)this.tipId=tipId;
+    this._rsz();
+    window.addEventListener('resize',()=>{this._rsz();this.draw();});
+    this.c.addEventListener('mousemove',e=>this._hov(e));
+    this.c.addEventListener('mouseleave',()=>{const t=document.getElementById(this.tipId);if(t)t.style.display='none';});
+  },
+  _rsz(){const dpr=window.devicePixelRatio||1,r=this.c.getBoundingClientRect();this.c.width=r.width*dpr;this.c.height=r.height*dpr;this.ctx.scale(dpr,dpr);this.W=r.width;this.H=r.height;},
+  set(res,eng){this.result=res;this.eng=eng;this.draw();},
+  _ds(T,P,reg){const ref=this.result.stations.a,p=GAS.props(reg);return p.cp*Math.log(T/ref.T)-p.R*Math.log(P/ref.P);},
+  _ds0(T0,P0,reg){const ref=this.result.stations.a,p=GAS.props(reg);return p.cp*Math.log(T0/ref.T)-p.R*Math.log(P0/ref.P);},
+  _path(){
+    const st=this.result.stations,hasAB=!!st['7'],hasFan=!!st.eC;
+    const core=hasFan?['a','1','2','3','4','5','6','e'].map(k=>({k,reg:['4','5','6','e'].includes(k)?'hot':'cold'})):
+      hasAB?['a','1','2','3','4','7','e'].map(k=>({k,reg:['3','4','7','e'].includes(k)?'hot':'cold'})):
+      ['a','1','2','3','4','e'].map(k=>({k,reg:['3','4','e'].includes(k)?'hot':'cold'}));
+    const fan=hasFan?['2','eC'].map(k=>({k,reg:'cold'})):null;
+    const ann=seg=>{for(const p of seg){const s=st[p.k];if(!s)continue;p.T=s.T;p.P=s.P;p.T0=s.T0;p.P0=s.P0;p.V=s.V;p.s=this._ds(s.T,s.P,p.reg);p.s0=this._ds0(s.T0,s.P0,p.reg);}};
+    ann(core);if(fan)ann(fan);return{core,fan};
+  },
+  draw(){
+    const ctx=this.ctx,W=this.W,H=this.H,m=this.M;
+    ctx.clearRect(0,0,W,H);
+    if(!this.result){ctx.fillStyle='#3a4a3a';ctx.font='14px Rajdhani,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('AWAITING SOLUTION',W/2,H/2);return;}
+    const path=this._path();
+    let all=[...path.core,...(path.fan||[])].filter(p=>p.T);
+    if(!all.length)return;
+    const Tmax=Math.max(...all.map(p=>Math.max(p.T,p.T0||0))),Tmin=Math.min(...all.map(p=>Math.min(p.T,p.T0||1e9)));
+    const smax=Math.max(...all.map(p=>Math.max(p.s,p.s0||p.s))),smin=Math.min(...all.map(p=>Math.min(p.s,p.s0||p.s)));
+    const Tp=(Tmax-Tmin)*.14,sp=(smax-smin)*.14;
+    const Tlo=Math.max(0,Tmin-Tp),Thi=Tmax+Tp,slo=smin-sp,shi=smax+sp;
+    const px=s=>m.l+(s-slo)/(shi-slo)*(W-m.l-m.r);
+    const py=T=>H-m.b-(T-Tlo)/(Thi-Tlo)*(H-m.t-m.b);
+    // Grid
+    for(let i=0;i<=6;i++){const T=Tlo+(Thi-Tlo)*i/6,yy=py(T);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(m.l,yy);ctx.lineTo(W-m.r,yy);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='10px "Share Tech Mono",monospace';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(T.toFixed(0),m.l-4,yy);}
+    for(let i=0;i<=6;i++){const s=slo+(shi-slo)*i/6,xx=px(s);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(xx,m.t);ctx.lineTo(xx,H-m.b);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='10px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(s.toFixed(0),xx,H-m.b+4);}
+    // Axes
+    ctx.strokeStyle='#6b7c3e';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,H-m.b);ctx.lineTo(W-m.r,H-m.b);ctx.stroke();
+    ctx.fillStyle='#adb86a';ctx.font='italic 11px Rajdhani,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('s − s_a  [J/kg·K]',(m.l+W-m.r)/2,H-1);
+    ctx.save();ctx.translate(12,(m.t+H-m.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText('T  [K]',0,0);ctx.restore();
+    ctx.fillStyle='#8a9a7a';ctx.font='bold 9px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='top';
+    ctx.fillText((EC[this.eng]?.title||'').toUpperCase(),m.l+4,m.t+3);
+    // Isobars
+    if(this.showIso){
+      const seen=new Set();
+      for(const p of all){const key=Math.round(p.P/500);if(seen.has(key))continue;seen.add(key);
+        const props=GAS.props(p.reg);
+        ctx.strokeStyle='rgba(173,184,106,0.55)';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+        ctx.beginPath();let st2=false;let lastX=null,lastY=null;
+        for(let i=0;i<=120;i++){const s=slo+(shi-slo)*i/120,T=p.T*Math.exp((s-p.s)/props.cp);
+          if(T>=Tlo&&T<=Thi){if(!st2){ctx.moveTo(px(s),py(T));st2=true;}else ctx.lineTo(px(s),py(T));lastX=px(s);lastY=py(T);}}
+        ctx.stroke();ctx.setLineDash([]);
+        if(lastX!==null){ctx.fillStyle='rgba(173,184,106,0.75)';ctx.font='8px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((p.P/1000).toFixed(0)+'kPa',lastX+3,lastY);}
+      }
+    }
+    // Draw segments
+    this.pts=[];
+    const cols=['#adb86a','#d4891a','#27ae60'];
+    const drawSeg=(seg,col)=>{
+      ctx.strokeStyle=col;ctx.lineWidth=2;
+      for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1];if(!a.T||!b.T)continue;
+        const props=GAS.props(b.reg);
+        const isComb=(a.k==='2'&&b.k==='3')||(a.k==='3'&&(b.k==='4'||b.k==='7'));
+        ctx.beginPath();
+        if(isComb){for(let j=0;j<=24;j++){const t=j/24,s=a.s+(b.s-a.s)*t;const den=Math.exp((b.s-a.s)/props.cp)-1;const T=Math.abs(den)<1e-9?a.T:a.T+(b.T-a.T)*(Math.exp((s-a.s)/props.cp)-1)/den;if(j===0)ctx.moveTo(px(s),py(T));else ctx.lineTo(px(s),py(T));}}
+        else{ctx.moveTo(px(a.s),py(a.T));ctx.lineTo(px(b.s),py(b.T));}ctx.stroke();}
+      for(const p of seg){if(!p.T)continue;
+        ctx.fillStyle=col;ctx.beginPath();ctx.arc(px(p.s),py(p.T),5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#0a0c0a';ctx.beginPath();ctx.arc(px(p.s),py(p.T),2.5,0,Math.PI*2);ctx.fill();
+        if(this.showSta&&p.T0&&p.s0!==undefined){ctx.strokeStyle='#f0a830';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(px(p.s),py(p.T));ctx.lineTo(px(p.s0),py(p.T0));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#f0a830';ctx.beginPath();ctx.arc(px(p.s0),py(p.T0),4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0a0c0a';ctx.beginPath();ctx.arc(px(p.s0),py(p.T0),2,0,Math.PI*2);ctx.fill();const sl0=SL[p.k]||{num:p.k};ctx.fillStyle='#f0a830';ctx.font='bold 10px Orbitron,monospace';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(sl0.num+'₀',px(p.s0)-6,py(p.T0));}
+        if(this.showLbl){const l=SL[p.k]?.num||p.k;ctx.fillStyle='#c8d4b8';ctx.font='bold 11px Orbitron,monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(l,px(p.s)+7,py(p.T)-10);}
+        this.pts.push({x:px(p.s),y:py(p.T),p});}
+    };
+    drawSeg(path.core,cols[0]);if(path.fan)drawSeg(path.fan,cols[1]);
+    ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='right';ctx.textBaseline='top';
+    ctx.fillStyle='#adb86a';ctx.fillText('● CORE',W-m.r-3,m.t+4);
+    if(path.fan){ctx.fillStyle='#d4891a';ctx.fillText('● FAN',W-m.r-3,m.t+17);}
+  },
+  _hov(e){
+    const r=this.c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    let nearest=null,d2min=Infinity;
+    for(const pt of this.pts){const d2=(pt.x-mx)**2+(pt.y-my)**2;if(d2<d2min){d2min=d2;nearest=pt;}}
+    const tip=document.getElementById(this.tipId);
+    if(nearest&&d2min<250){
+      const l=SL[nearest.p.k]||{num:nearest.p.k,name:'',desc:''};
+      tip.innerHTML=`<div class="th">STA ${l.num} — ${l.name}</div>
+        <div class="tr"><span>T static</span><span>${nearest.p.T?.toFixed(1)||'—'} K</span></div>
+        <div class="tr"><span>P static</span><span>${(nearest.p.P/1000)?.toFixed(2)||'—'} kPa</span></div>
+        <div class="tr"><span>T₀ stagnation</span><span>${nearest.p.T0?.toFixed(1)||'—'} K</span></div>
+        <div class="tr"><span>P₀ stagnation</span><span>${(nearest.p.P0/1000)?.toFixed(2)||'—'} kPa</span></div>
+        <div class="tr"><span>V</span><span>${nearest.p.V?.toFixed(1)||'—'} m/s</span></div>
+        <div class="tr"><span>s − s_a</span><span>${nearest.p.s?.toFixed(1)||'—'} J/kg·K</span></div>`;
+      tip.style.display='block';tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top-15)+'px';
+    }else tip.style.display='none';
+  }
+};
+// ═════════ SWEEP ═════════
+const SWEEP={
+  chart:null,
+  run(){
+    const v=document.getElementById('swV').value;
+    const out=document.getElementById('swO').value;
+    const min=+document.getElementById('swMin').value;
+    const max=+document.getElementById('swMax').value;
+    if(isNaN(min)||isNaN(max)||min>=max){alert('SWEEP ERROR: invalid range — MIN must be less than MAX');return;}
+
+    const base=UI.getInp();
+    const eng=UI.curEng;
+    const solverName=EC[eng].solver;
+
+    // eta_o and eta_p are always 0 at static (Va=0) — warn before drawing a flat zero line
+    if((out==='eta_o'||out==='eta_p')&&(base.Ma===0||base.Ma===undefined)&&v!=='Ma'){
+      if(!confirm('Note: "'+out+'" is mathematically 0 at Ma=0.\nThe chart will be a flat zero line.\n\nPress OK to continue, or Cancel and pick Spec Thrust / TSFC instead.')){return;}
+    }
+
+    const N=60;
+    const xs=[],ys=[],errs=[];
+    for(let i=0;i<=N;i++){
+      const val=min+(max-min)*i/N;
+      const inp=Object.assign({},base);
+      inp[v]=val;
+      if(v==='altitude'){const isa=ATM.at(val);inp.Ta=isa.T;inp.Pa=isa.P/1000;}
+      try{
+        const r=SOL[solverName](inp);
+        if(!r)continue;
+        const y=r[out];
+        // CRITICAL: do NOT use ||0 — that clobbers valid zeros and small values
+        if(typeof y!=='number'||!isFinite(y))continue;
+        xs.push(val);
+        ys.push(y);
+      }catch(e){
+        errs.push('  '+val.toFixed(3)+' -> '+e.message.slice(0,60));
+      }
+    }
+
+    if(xs.length===0){
+      let msg='SWEEP PRODUCED NO VALID DATA\n';
+      msg+='Engine : '+EC[eng].title+'\n';
+      msg+='Vary   : '+v+' from '+min+' to '+max+'\n';
+      msg+='Output : '+out+'\n';
+      if(errs.length){msg+='\nSolver errors:\n'+errs.slice(0,4).join('\n');}
+      else{msg+='\nOutput key "'+out+'" may not exist for this engine, or all results were NaN/Infinity.';}
+      alert(msg);
+      return;
+    }
+
+    const ctx=document.getElementById('pChart').getContext('2d');
+    if(this.chart){this.chart.destroy();this.chart=null;}
+
+    const lm={PR:'pi_c compressor PR',FPR:'pi_f fan PR',BPR:'Bypass Ratio B',T04:'T04 turbine inlet [K]',T07:'T07 AB exit [K]',Ma:'Mach Number',altitude:'Altitude [m]',Ta:'T_ambient [K]',Pa:'P_ambient [kPa]',mdot:'Mass Flow [kg/s]',eta_c:'eta_comp',eta_t:'eta_turb',eta_fan:'eta_fan',eta_i:'eta_inlet',eta_n:'eta_nozzle',eta_b:'eta_comb',eta_m:'eta_mech',dPb:'dP_comb'};
+    const outLm={F_per_m:'Spec Thrust [N*s/kg]',TSFC:'TSFC [kg/h*N]',thrust:'Thrust [kN]',eta_o:'eta_overall',eta_p:'eta_propulsive',Ve:'Exit Velocity [m/s]',mdot_f:'Fuel Flow [kg/s]'};
+
+    this.chart=new Chart(ctx,{
+      type:'line',
+      data:{
+        labels:xs.map(x=>parseFloat(x.toFixed(4))),
+        datasets:[{
+          label:outLm[out]||out,
+          data:ys,
+          borderColor:'#adb86a',
+          backgroundColor:'rgba(173,184,106,0.15)',
+          borderWidth:2.5,
+          tension:0.3,
+          pointRadius:xs.length>30?0:3,
+          pointBackgroundColor:'#adb86a',
+          pointBorderColor:'#adb86a',
+          pointHoverRadius:5,
+          fill:true
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        animation:{duration:250},
+        layout:{padding:{top:10,right:16,bottom:4,left:4}},
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            mode:'index',
+            intersect:false,
+            backgroundColor:'rgba(10,12,10,0.96)',
+            borderColor:'#6b7c3e',
+            borderWidth:1,
+            titleFont:{family:'Rajdhani',weight:'bold',size:13},
+            titleColor:'#f0a830',
+            bodyFont:{family:'Share Tech Mono',size:11},
+            bodyColor:'#c8d4b8',
+            callbacks:{
+              title:function(items){return(lm[v]||v)+' = '+xs[items[0].dataIndex].toFixed(4);},
+              label:function(item){return(outLm[out]||out)+': '+item.raw.toFixed(5);}
+            }
+          }
+        },
+        scales:{
+          x:{
+            type:'linear',
+            ticks:{color:'#adb86a',font:{family:'Share Tech Mono',size:9},maxTicksLimit:8,maxRotation:0},
+            grid:{color:'rgba(107,124,62,0.4)',lineWidth:1},
+            border:{color:'#8a9a7a'},
+            title:{display:true,text:lm[v]||v,color:'#adb86a',font:{family:'Rajdhani',size:11,weight:'bold'}}
+          },
+          y:{
+            ticks:{color:'#adb86a',font:{family:'Share Tech Mono',size:9},maxTicksLimit:7},
+            grid:{color:'rgba(107,124,62,0.4)',lineWidth:1},
+            border:{color:'#8a9a7a'},
+            title:{display:true,text:outLm[out]||out,color:'#adb86a',font:{family:'Rajdhani',size:11,weight:'bold'}}
+          }
+        }
+      }
+    });
+  },
+
+  pop(eng){
+    const cfg=EC[eng],sel=document.getElementById('swV');
+    sel.innerHTML='';
+    const lm={PR:'pi_c',FPR:'pi_f',BPR:'B bypass',T04:'T04',T07:'T07',Ma:'Mach',altitude:'Altitude',Ta:'T_ambient',Pa:'P_ambient',mdot:'Mass Flow',eta_c:'eta_comp',eta_t:'eta_turb',eta_fan:'eta_fan',eta_i:'eta_inlet',eta_n:'eta_nozzle',eta_b:'eta_comb',eta_m:'eta_mech',dPb:'dP_comb'};
+    cfg.sw.forEach(function(v){const o=document.createElement('option');o.value=v;o.textContent=lm[v]||v;sel.appendChild(o);});
+    sel.onchange=function(){SWEEP._def(sel.value);};
+    this._def(sel.value);
+  },
+
+  _def(v){
+    const d={PR:[5,40],FPR:[1.2,2.5],BPR:[0,12],T04:[1000,1900],T07:[1400,2200],Ma:[0,2.5],altitude:[0,15000],Ta:[200,320],Pa:[20,110],mdot:[50,1500],eta_c:[0.7,1.0],eta_t:[0.7,1.0],eta_fan:[0.7,1.0],eta_i:[0.8,1.0],eta_n:[0.9,1.0],eta_b:[0.9,1.0],eta_m:[0.9,1.0],dPb:[0,0.1]};
+    const r=d[v]||[0,1];
+    document.getElementById('swMin').value=r[0];
+    document.getElementById('swMax').value=r[1];
+  }
+};
+
+// ═════════ PROJECT ═════════
+const PROJECT={
+  cfgs:[],ai:0,cols:2,
+  init(){this._add(true);this.render();},
+  _id(){return'c'+Math.random().toString(36).slice(2,8);},
+  _let(i){return String.fromCharCode(65+i);},
+  addCfg(s=false){
+    const c={id:this._id(),letter:this._let(this.cfgs.length),name:this.cfgs.length===0?'BASELINE':'VARIANT '+this._let(this.cfgs.length),engine:UI.curEng,inputs:UI.getInp(),result:null};
+    this.cfgs.push(c);if(!s){this.ai=this.cfgs.length-1;UI.loadCfg(c);this.render();}
+  },
+  _add(s){this.addCfg(s);},
+  dup(i){const s=this.cfgs[i];this.cfgs.push({id:this._id(),letter:this._let(this.cfgs.length),name:s.name+' COPY',engine:s.engine,inputs:{...s.inputs},result:null});this.ai=this.cfgs.length-1;UI.loadCfg(this.cfgs[this.ai]);this.render();},
+  rem(i){if(this.cfgs.length<=1){alert('Need at least one config');return;}this.cfgs.splice(i,1);this.cfgs.forEach((c,j)=>c.letter=this._let(j));if(this.ai>=this.cfgs.length)this.ai=this.cfgs.length-1;UI.loadCfg(this.cfgs[this.ai]);this.render();},
+  setAct(i){this._saveCur();this.ai=i;UI.loadCfg(this.cfgs[i]);this.render();},
+  _saveCur(){const c=this.cfgs[this.ai];if(!c)return;c.engine=UI.curEng;c.inputs=UI.getInp();const ni=document.querySelector('.ccard.act .cch input');if(ni)c.name=ni.value;},
+  solveAll(){for(const c of this.cfgs){try{c.result=SOL[EC[c.engine].solver](c.inputs);}catch(e){c.result=null;}}this.render();},
+  setCols(n){this.cols=n;document.querySelectorAll('#ltog button').forEach(b=>b.classList.toggle('active',+b.dataset.c===n));document.getElementById('cfgGrid').className='cgrid c'+n;this.render();},
+  render(){
+    const grid=document.getElementById('cfgGrid');grid.innerHTML='';grid.className='cgrid c'+this.cols;
+    this.cfgs.forEach((c,i)=>{
+      const cfg=EC[c.engine],r=c.result;
+      const card=document.createElement('div');card.className='ccard'+(i===this.ai?' act':'');
+      card.innerHTML=`<div class="cch"><div class="clt">${c.letter}</div><input type="text" value="${c.name}"><div class="cax"><button onclick="PROJECT.setAct(${i})">EDIT</button><button onclick="PROJECT.dup(${i})">DUP</button><button onclick="PROJECT.rem(${i})">✕</button></div></div>
+        <div class="cetag">${cfg.title}</div>
+        <div class="ckpis">
+          <div class="ckpi"><div class="lbl">THRUST</div><div class="val">${r?r.thrust.toFixed(1):'—'}</div><div class="un">kN</div></div>
+          <div class="ckpi"><div class="lbl">TSFC</div><div class="val">${r?r.TSFC.toFixed(4):'—'}</div><div class="un">kg/h·N</div></div>
+          <div class="ckpi"><div class="lbl">F/ṁ</div><div class="val">${r?r.F_per_m.toFixed(0):'—'}</div><div class="un">N·s/kg</div></div>
+          <div class="ckpi"><div class="lbl">η₀</div><div class="val">${r?r.eta_o.toFixed(3):'—'}</div></div>
+        </div><canvas class="mts" id="mts_${c.id}"></canvas>`;
+      grid.appendChild(card);if(r)this._mts('mts_'+c.id,c);
+    });
+    if(this.cfgs.length<6){const btn=document.createElement('button');btn.className='acb';btn.textContent='+ ADD CONFIGURATION';btn.onclick=()=>this.addCfg();grid.appendChild(btn);}
+    document.getElementById('actLtr').textContent=this.cfgs[this.ai]?.letter||'A';
+    document.getElementById('cfgLtr').textContent=this.cfgs[this.ai]?.letter||'A';
+    const show=this.cfgs.length>=2;
+    document.getElementById('cmpP').style.display=show?'':'none';
+    document.getElementById('ovP').style.display=show?'':'none';
+    if(show){this._cmp();this._ov();}
+  },
+  _mts(id,cfg){
+    const canvas=document.getElementById(id);if(!canvas||!cfg.result)return;
+    const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+    canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+    const t=Object.create(TS);t.c=canvas;t.ctx=ctx;t.result=cfg.result;t.eng=cfg.engine;
+    t.W=rect.width;t.H=rect.height;t.showIso=false;t.showLbl=true;t.showSta=false;
+    t.M={l:28,r:5,t:5,b:18};t.pts=[];t.draw();
+  },
+  _cmp(){
+    const rows=[{k:'thrust',l:'THRUST [kN]',f:v=>v.toFixed(2)},{k:'F_per_m',l:'SPEC THRUST [N·s/kg]',f:v=>v.toFixed(1)},{k:'TSFC',l:'TSFC [kg/h·N]',f:v=>v.toFixed(5)},{k:'mdot_f',l:'FUEL FLOW [kg/s]',f:v=>v.toFixed(3)},{k:'eta_o',l:'η_overall',f:v=>v.toFixed(4)},{k:'eta_p',l:'η_prop',f:v=>v.toFixed(4)},{k:'Ve',l:'EXIT VEL [m/s]',f:v=>v.toFixed(1)}];
+    const bl=this.cfgs[0]?.result;
+    let h='<thead><tr><th>METRIC</th>'+this.cfgs.map(c=>`<th>${c.letter}</th>`).join('')+'</tr></thead><tbody>';
+    for(const rd of rows){h+=`<tr><td>${rd.l}</td>`;for(const c of this.cfgs){if(!c.result){h+='<td>—</td>';continue;}const v=c.result[rd.k];let cell=rd.f(v);if(c!==this.cfgs[0]&&bl&&bl[rd.k]!==undefined){const d=(v-bl[rd.k])/Math.abs(bl[rd.k])*100;if(Math.abs(d)>.05)cell+=` <span class="${d>0?'du':'dd'}">${d>0?'+':''}${d.toFixed(1)}%</span>`;}h+=`<td>${cell}</td>`;}h+='</tr>';}
+    h+='</tbody>';document.getElementById('cmpT').innerHTML=h;
+  },
+  _ov(){
+    const canvas=document.getElementById('ovC');const dpr=window.devicePixelRatio||1;
+    const rect=canvas.getBoundingClientRect();canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+    const W=rect.width,H=rect.height,m={l:54,r:130,t:22,b:40};ctx.clearRect(0,0,W,H);
+    const cols=['#adb86a','#d4891a','#27ae60','#c0392b','#3498db','#9b59b6'];
+    const cps=this.cfgs.map((c,i)=>{if(!c.result)return null;const t=Object.create(TS);t.result=c.result;t.eng=c.engine;return{p:t._path(),col:cols[i%cols.length],cfg:c};}).filter(Boolean);
+    if(!cps.length)return;
+    let all2=[];for(const cp of cps){all2=[...all2,...cp.p.core,...(cp.p.fan||[])].filter(p=>p.T);}
+    if(!all2.length)return;
+    const Tmax=Math.max(...all2.map(p=>p.T))*1.06,Tmin=Math.min(...all2.map(p=>p.T))*.95;
+    const smax=Math.max(...all2.map(p=>p.s)),smin=Math.min(...all2.map(p=>p.s));
+    const sp=(smax-smin)*.1,slo=smin-sp,shi=smax+sp;
+    const ppx=s=>m.l+(s-slo)/(shi-slo)*(W-m.l-m.r),ppy=T=>H-m.b-(T-Tmin)/(Tmax-Tmin)*(H-m.t-m.b);
+    for(let i=0;i<=6;i++){const T=Tmin+(Tmax-Tmin)*i/6,yy=ppy(T);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(m.l,yy);ctx.lineTo(W-m.r,yy);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(T.toFixed(0),m.l-4,yy);}
+    for(let i=0;i<=6;i++){const s=slo+(shi-slo)*i/6,xx=ppx(s);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(xx,m.t);ctx.lineTo(xx,H-m.b);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(s.toFixed(0),xx,H-m.b+4);}
+    ctx.strokeStyle='#6b7c3e';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,H-m.b);ctx.lineTo(W-m.r,H-m.b);ctx.stroke();
+    for(const cp of cps){ctx.strokeStyle=cp.col;ctx.lineWidth=1.8;const segs=[cp.p.core,...(cp.p.fan?[cp.p.fan]:[])];for(const seg of segs){const vl=seg.filter(p=>p.T);ctx.beginPath();vl.forEach((p,i)=>{if(i===0)ctx.moveTo(ppx(p.s),ppy(p.T));else ctx.lineTo(ppx(p.s),ppy(p.T));});ctx.stroke();for(const p of vl){ctx.fillStyle=cp.col;ctx.beginPath();ctx.arc(ppx(p.s),ppy(p.T),3,0,Math.PI*2);ctx.fill();}}}
+    ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';cps.forEach((cp,i)=>{const ly=m.t+8+i*16;ctx.fillStyle=cp.col;ctx.beginPath();ctx.arc(W-m.r+10,ly,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c8d4b8';ctx.fillText(cp.cfg.letter+' · '+cp.cfg.name.slice(0,14),W-m.r+20,ly);});
+  },
+  save(){this._saveCur();localStorage.setItem('tl2',JSON.stringify({name:document.getElementById('projName').value,cfgs:this.cfgs,gas:{mode:GAS.mode,cold:GAS.cold,hot:GAS.hot,hFuel:GAS.hFuel}}));UI.flash('SAVED TO LOCAL STORAGE');},
+  load(){const raw=localStorage.getItem('tl2');if(!raw){alert('NO SAVED PROJECT');return;}try{const d=JSON.parse(raw);this._restore(d);}catch(e){alert('LOAD FAILED: '+e.message);}},
+  _restore(d){document.getElementById('projName').value=d.name||'';this.cfgs=d.cfgs;this.ai=0;if(d.gas)Object.assign(GAS,d.gas);UI.loadCfg(this.cfgs[0]);this.solveAll();},
+  exportJ(){this._saveCur();const b=new Blob([JSON.stringify({name:document.getElementById('projName').value,cfgs:this.cfgs},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='thrustlab.json';a.click();},
+  importJ(){const inp=document.createElement('input');inp.type='file';inp.accept='.json';inp.onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{this._restore(JSON.parse(ev.target.result));}catch(err){alert('INVALID FILE');}};r.readAsText(f);};inp.click();},
+  reset(){if(!confirm('DISCARD ALL?'))return;this.cfgs=[];this.ai=0;this._add(true);UI.loadCfg(this.cfgs[0]);this.render();}
+};
+
+// ═════════ CONSTRAINT VALIDATION ENGINE ═════════
+const VALIDATE={
+  // Issue classification
+  HARD_FAIL:'HARD_FAIL', WARNING:'WARNING', INFO:'INFO', AUTO_FIX:'AUTO_FIX',
+
+  // ── ISSUE FACTORY ──
+  issue(cls,title,detail,law){return{cls,title,detail,law};},
+
+  // ── MAIN VALIDATOR: standard inputs ──
+  checkStd(inp, eng){
+    const issues=[];
+    const{Ma,Ta,Pa,mdot,PR,T04,BPR,FPR,T07,eta_i,eta_c,eta_t,eta_n,eta_b,eta_m,eta_fan,dPb,cool}=inp;
+
+    // 1. MACH
+    if(Ma<0) issues.push(this.issue(this.HARD_FAIL,'Mach number is negative','Ma must be ≥ 0. Negative Mach is physically undefined for this thermodynamic cycle.','Kinetic energy: KE = ½V². Speed is scalar non-negative.'));
+    else if(Ma>5) issues.push(this.issue(this.WARNING,'Mach > 5 — scramjet territory','Turbojet/turbofan solver assumes subsonic compressor inlet and attached normal-shock inlet. Above Ma ≈ 5 the cycle model breaks down.','Normal shock relations diverge; scramjet physics required above ~5.'));
+    else if(Ma>3) issues.push(this.issue(this.WARNING,'High supersonic Mach','Ma > 3 requires a complex inlet shock train. Ram compression gains become significant. Results may be optimistic without inlet model.','Ram pressure ratio: (1+0.2Ma²)^3.5'));
+
+    // 2. TEMPERATURE
+    if(Ta<50) issues.push(this.issue(this.HARD_FAIL,'Ambient temperature too low','Ta < 50 K. Ideal-gas and Jet-A combustion assumptions fail below 150 K. Atmosphere frozen.','Ideal gas: P=ρRT requires T>0; Jet-A freezes ~230 K.'));
+    else if(Ta<180) issues.push(this.issue(this.WARNING,'Very low ambient temperature','Ta < 180 K is below ISA tropopause minimum (216.65 K). Verify this is intentional (e.g. altitude > 25 km).','ISA standard atmosphere minimum ~216.65 K at 11–25 km.'));
+    else if(Ta>350) issues.push(this.issue(this.INFO,'High ambient temperature','Ta > 350 K reduces engine performance significantly. Hot-day penalty affects density altitude and compressor surge margin.','Thrust ∝ ρ₀ ∝ P₀/T₀. High Ta reduces air density.'));
+
+    // 3. PRESSURE
+    if(Pa<=0) issues.push(this.issue(this.HARD_FAIL,'Ambient pressure non-positive','Pa ≤ 0. Stagnation pressure and nozzle pressure ratio become undefined. All thrust equations collapse.','P₀/Pa = (1+½(γ-1)Ma²)^(γ/γ-1). Requires Pa > 0.'));
+    else if(Pa<2) issues.push(this.issue(this.WARNING,'Extremely low ambient pressure','Pa < 2 kPa implies altitude > 40 km. Turbomachinery operates near vacuum. Combustion stability uncertain.','Combustion stability limit typically > 2 kPa stagnation.'));
+
+    // 4. MASS FLOW
+    if(mdot<=0) issues.push(this.issue(this.HARD_FAIL,'Mass flow must be positive','ṁ ≤ 0. Thrust and fuel flow become meaningless. Division by zero in TSFC = ṁ_f / (F·ṁ).','TSFC = ṁ_fuel / Thrust. Thrust = F_spec × ṁ_air.'));
+    else if(mdot>2000) issues.push(this.issue(this.WARNING,'Extremely high mass flow','ṁ > 2000 kg/s exceeds any operational turbofan (CF6-80: ~700 kg/s, GE9X: ~850 kg/s). Check input units.','Largest engines: GE9X ~840 kg/s at sea level.'));
+
+    // 5. PRESSURE RATIO (compressor)
+    if(PR!==undefined){
+      if(PR<1) issues.push(this.issue(this.HARD_FAIL,'Compressor PR < 1 — turbine direction','PR < 1 means the compressor is expanding, not compressing. All compression work terms reverse sign. The solver treats this as a turbine.','Work_comp = Cp·T₁·[(PR^((γ-1)/γ))−1]. With PR<1, work is negative (turbine mode).'));
+      else if(PR===1) issues.push(this.issue(this.WARNING,'PR = 1 — no compression','Compressor does zero work. Temperature rise T₀₂-T₀₁ = 0. Cycle degenerates to a ram engine.','Isentropic: T₂/T₁ = (P₂/P₁)^((γ-1)/γ). PR=1 → T₂=T₁.'));
+      else if(PR>70) issues.push(this.issue(this.WARNING,'Extreme compressor PR > 70','PR > 70 is beyond any operational engine. Blade tip speed, cooling, and material limits prohibit this. Compressor exit temperature will be extreme.','Best current engines: GE9X PR≈60, Rolls-Royce Trent XWB PR≈52.'));
+      else if(PR>35) issues.push(this.issue(this.INFO,'High compressor PR (> 35)','Modern research territory. Compressor exit temperature may challenge combustor liner materials. Verify T₀₃ remains < 1000 K.','T₀₃ = T₀₁ · PR^((γ-1)/γ) / η_c'));
+    }
+
+    // 6. TURBINE INLET TEMP
+    if(T04!==undefined){
+      if(T04<800) issues.push(this.issue(this.HARD_FAIL,'T₀₄ too low — combustion fails','T₀₄ < 800 K is below the adiabatic flame temperature for Jet-A. Combustion cannot sustain. FAR → negative.','Jet-A adiabatic flame temperature ≈ 2250 K. T₀₄ < compressor exit T₀₃ violates energy balance.'));
+      else if(T04>2500) issues.push(this.issue(this.HARD_FAIL,'T₀₄ above dissociation limit','T₀₄ > 2500 K causes N₂ and O₂ dissociation. Fixed-species assumption collapses. Nasa polynomial model invalid above this range for combustion products.','O₂ dissociation onset ~2500 K; N₂ ~4000 K. Equilibrium chemistry required.'));
+      else if(T04>2000) issues.push(this.issue(this.WARNING,'T₀₄ > 2000 K — extreme TIT','Exceeds all production turbine inlet temperatures. Uncooled blades survive < 1300 K; with advanced cooling < 1900 K. Model ignores blade failure.','Rolls-Royce Trent max TIT ≈ 1850 K. Military with cooling ≈ 2100 K.'));
+      else if(T04>1800) issues.push(this.issue(this.INFO,'T₀₄ in high-performance military range','1800–2000 K requires advanced film cooling (ε > 0.20). Ensure cooling bleed is modelled.','Modern military: F119 TIT ≈ 1900 K with cooling fraction ~0.20+.'));
+    }
+
+    // 7. BYPASS RATIO
+    if(BPR!==undefined){
+      if(BPR<0) issues.push(this.issue(this.HARD_FAIL,'Bypass ratio negative','BPR < 0 is physically impossible. Fan mass flow cannot be negative.','BPR = ṁ_bypass / ṁ_core. Both are positive mass flows.'));
+      else if(BPR>25) issues.push(this.issue(this.WARNING,'Ultra-high BPR > 25','Beyond any operational turbofan. Nacelle diameter becomes impractical; fan tip speeds limit BPR gains. Geared turbofan limit ~18–20.','CFM LEAP BPR≈11; GE9X BPR≈10; PW1000G BPR≈12. Research: ~20.'));
+    }
+
+    // 8. FAN PRESSURE RATIO
+    if(FPR!==undefined){
+      if(FPR<1) issues.push(this.issue(this.HARD_FAIL,'Fan PR < 1 — fan in reverse','FPR < 1 means the fan is decelerating flow. Fan work becomes negative (turbine). All bypass stream equations reverse.','Fan work = Cp·T₁·[(FPR^((γ-1)/γ))−1] / η_fan. Negative at FPR<1.'));
+      else if(FPR>3.5) issues.push(this.issue(this.WARNING,'Fan PR > 3.5 — supersonic tip speed','Very high FPR requires supersonic relative fan tip speeds with strong shock losses. Efficiency models may be optimistic.','Fan tip Mach: M_tip = √[(FPR^((γ-1)/γ)-1)·2/(γ-1)]. Transonic design limit ~FPR 1.8.'));
+    }
+
+    // 9. EFFICIENCIES
+    const effFields=[
+      {k:'eta_i',v:eta_i,nm:'η_inlet'},
+      {k:'eta_c',v:eta_c,nm:'η_comp (isentropic)'},
+      {k:'eta_t',v:eta_t,nm:'η_turbine (isentropic)'},
+      {k:'eta_n',v:eta_n,nm:'η_nozzle'},
+      {k:'eta_b',v:eta_b,nm:'η_combustion'},
+      {k:'eta_m',v:eta_m,nm:'η_mechanical'},
+      {k:'eta_fan',v:eta_fan,nm:'η_fan'},
+    ];
+    for(const ef of effFields){
+      if(ef.v===undefined||ef.v===null||ef.v==='')continue;
+      if(ef.v<=0) issues.push(this.issue(this.HARD_FAIL,ef.nm+' ≤ 0 violates thermodynamics','Efficiency ≤ 0 reverses the entropy inequality for an irreversible process. Compressor/turbine work signs invert. The solver produces thermodynamically impossible states.','Second Law: dS_irrev ≥ 0. Efficiency = W_ideal/W_actual (comp) or W_actual/W_ideal (turb). Both require η > 0.'));
+      else if(ef.v>1) issues.push(this.issue(this.HARD_FAIL,ef.nm+' > 1 violates energy conservation','Efficiency > 1 means more work is extracted or less consumed than the isentropic ideal. This violates the First Law.','First Law: η = W_actual/W_isentropic ≤ 1. Over-unity efficiency impossible without external energy source.'));
+      else if(ef.v<0.5) issues.push(this.issue(this.WARNING,ef.nm+' < 0.5 — unrealistically poor','Component efficiency below 50% is worse than any manufactured turbomachinery component. This likely represents a data entry error.','Typical compressor: 0.85–0.92. Turbine: 0.87–0.93. Even early 1950s engines > 0.70.'));
+    }
+
+    // 10. COMBUSTOR PRESSURE LOSS
+    if(dPb!==undefined){
+      if(dPb<0) issues.push(this.issue(this.HARD_FAIL,'Combustor ΔP_comb < 0','Negative pressure loss means the combustor acts as a pump. This violates the irreversible nature of combustion mixing losses.','Combustor pressure loss: ΔP₀/P₀₂ ≥ 0. Entropy generation in mixing and heat addition always positive.'));
+      else if(dPb>0.15) issues.push(this.issue(this.WARNING,'Combustor pressure loss > 15%','ΔP > 15% is very high. Modern combustors: 3–8%. Above 15% indicates excessive pressure loss assumptions that destroy cycle efficiency.','Modern annular combustor: ΔP/P ≈ 0.03–0.06. Dual-annular: ~0.06.'));
+    }
+
+    // 11. AFTERBURNER TEMP
+    if(T07!==undefined){
+      if(T04!==undefined && T07<T04) issues.push(this.issue(this.HARD_FAIL,'AB exit T₀₇ < turbine inlet T₀₄','The afterburner exit temperature is lower than turbine inlet. The afterburner is cooling the gas. No energy has been added — FAR_AB becomes negative.','Energy: Q_AB = Cp·ṁ·(T₀₇−T₀₄). If T₀₇ < T₀₄, Q_AB < 0 (heat extraction, impossible in AB).'));
+      if(T07>2500) issues.push(this.issue(this.WARNING,'AB exit temperature > 2500 K','Afterburner temperatures above 2500 K exceed material and structural limits. Titanium nozzle fails ~900 K; inconel limit ~1200 K without cooling.','Operational AB exit: 1500–2100 K. SR-71 Pratt J58 AB ~2000 K.'));
+    }
+
+    // 12. ISA cross-check
+    if(inp.altitude!==undefined && inp.Ta!==undefined && inp.Pa!==undefined){
+      const isa=ATM.at(inp.altitude);
+      const dT=Math.abs(inp.Ta-isa.T);
+      const dP=Math.abs(inp.Pa-isa.P/1000);
+      if(dT>30) issues.push(this.issue(this.WARNING,'T_a deviates >30 K from ISA at stated altitude',`Entered T_a=${inp.Ta.toFixed(1)} K. ISA at ${inp.altitude} m = ${isa.T.toFixed(1)} K. Deviation = ${dT.toFixed(1)} K. This may be intentional (hot day) but is worth confirming.`,'ISA 1976: T = 288.15−0.0065h (h≤11000m), then 216.65 K to 25km.'));
+      if(dP>5) issues.push(this.issue(this.WARNING,'P_a deviates >5 kPa from ISA at stated altitude',`Entered P_a=${inp.Pa.toFixed(2)} kPa. ISA at ${inp.altitude} m = ${(isa.P/1000).toFixed(2)} kPa. Verify atmospheric model.`,'ISA pressure altitude: P = 101.325·(T/288.15)^5.256 kPa.'));
+    }
+
+    return issues;
+  },
+
+  // ── MAIN VALIDATOR: ADV real-gas inputs ──
+  checkAdv(inp){
+    const issues=[];
+    const{Ma,Ta,Pa,mdot,BPR,FPR,PR,T04,eta_inlet,eta_fp,eta_cp,eta_tp,eta_n,eta_b,dPb,cool}=inp;
+
+    // Merge with standard checks (common fields)
+    const stdIssues=this.checkStd({Ma,Ta,Pa,mdot,BPR,FPR,PR,T04,eta_i:eta_inlet,eta_fan:eta_fp,eta_c:eta_cp,eta_t:eta_tp,eta_n,eta_b,dPb,altitude:inp.alt},'twinSpoolTurbofan');
+    issues.push(...stdIssues);
+
+    // Polytropic efficiency
+    const polyEff=[{v:eta_fp,nm:'η_fan_p (polytropic)'},{v:eta_cp,nm:'η_comp_p (polytropic)'},{v:eta_tp,nm:'η_turb_p (polytropic)'}];
+    for(const ef of polyEff){
+      if(ef.v===undefined)continue;
+      if(ef.v<=0||ef.v>1) continue; // already caught above
+      if(ef.v>0.96) issues.push(this.issue(this.WARNING,ef.nm+' > 0.96 — exceeds any manufactured machine','Polytropic efficiency > 0.96 has never been achieved in a multi-stage turbomachine. This creates an unrealistically efficient engine.','Best achieved polytropic efficiency: compressors ~0.91–0.92; turbines ~0.88–0.91.'));
+    }
+
+    // Cooling bleed
+    if(cool!==undefined){
+      if(cool<0) issues.push(this.issue(this.HARD_FAIL,'Cooling bleed fraction ε < 0','Negative cooling bleed fraction implies adding mass to the turbine from outside. Mass conservation violated.','ε = ṁ_bleed / ṁ_core. Mass flows are non-negative.'));
+      else if(cool>0.4) issues.push(this.issue(this.HARD_FAIL,'Cooling bleed > 40% of core flow','ε > 0.40 means 40% of core air bypasses combustion. The turbine work balance collapses — insufficient enthalpy to drive the compressor and fan simultaneously.','Practical limit: ε ≈ 0.15–0.25. Above 0.30 the cycle efficiency degrades catastrophically.'));
+      else if(cool>0.25) issues.push(this.issue(this.WARNING,'High cooling bleed > 25%','ε > 0.25 significantly penalizes thermodynamic efficiency. Verify this is required by TIT level. At T₀₄ > 1900 K, cooling > 0.20 is typical.','Rule of thumb: ε ≈ 0.08·(T04−1200)/500 for uncooled baseline ~ 1200 K.'));
+      else if(cool<0.05 && T04>1600) issues.push(this.issue(this.WARNING,'Very low cooling bleed at high TIT','T₀₄ > 1600 K with ε < 0.05 is unrealistic. Uncooled blades melt above ~1300 K. This ignores turbine cooling physics.','Minimum cooling for T04>1600 K: ε ≈ 0.10–0.15.'));
+    }
+
+    // NASA polynomial bounds
+    if(T04>4500) issues.push(this.issue(this.HARD_FAIL,'T₀₄ exceeds NASA polynomial validity','NASA McBride-Gordon polynomials are fitted to 6000 K but species assumptions (no dissociation) fail above ~4000 K. Results are numerically stable but physically wrong.','NASA TM-2002-211556 polynomial fit range: 200–6000 K. Equilibrium chemistry required above ~3000 K.'));
+    if(Ta<200) issues.push(this.issue(this.WARNING,'Ta below NASA polynomial lower bound','NASA species polynomials fitted from 200 K. Below this, polynomial extrapolation produces inaccurate Cp and γ. Use caution.','NASA TM-2002-211556 lower limit: 200 K.'));
+
+    return issues;
+  },
+
+  // ── POST-SOLUTION VALIDATOR ──
+  checkPost(r, inp, isAdv){
+    const checks=[];
+    const{F_per_m,TSFC,Ve,mdot_f,thrust,eta_o,stations}=r;
+
+    // Specific thrust sanity
+    const Fok=F_per_m>0&&F_per_m<5000;
+    checks.push({lbl:'Spec Thrust',val:F_per_m?.toFixed(1),unit:'N·s/kg',ok:Fok?'ok':F_per_m>5000?'fail':'warn',chk:F_per_m>5000?'EXCEEDS PHYSICAL LIMIT (>5000)':F_per_m<=0?'NON-POSITIVE — SOLVER FAILURE':'✓ WITHIN RANGE'});
+
+    // TSFC
+    const tsOk=TSFC>0&&TSFC<0.5;
+    checks.push({lbl:'TSFC',val:TSFC?.toFixed(5),unit:'kg/h·N',ok:tsOk?'ok':TSFC>0.5?'warn':'fail',chk:TSFC>0.5?'ABNORMALLY HIGH — CHECK FUEL FLOW':TSFC<=0?'ZERO/NEGATIVE — ENERGY VIOLATION':'✓ WITHIN RANGE'});
+
+    // Exit velocity
+    const veOk=Ve>0&&Ve<3500;
+    checks.push({lbl:'Exit Velocity',val:Ve?.toFixed(1),unit:'m/s',ok:veOk?'ok':Ve>3500?'warn':'fail',chk:Ve>3500?'EXCEEDS REALISTIC NOZZLE LIMIT':Ve<=0?'NON-POSITIVE EXIT VEL':'✓ REALISTIC'});
+
+    // FAR check
+    if(r.mdot_f!==undefined&&inp.mdot){
+      const far=mdot_f/inp.mdot;
+      const farOk=far>0&&far<0.08;
+      checks.push({lbl:'Est. FAR',val:far?.toFixed(5),unit:'f',ok:farOk?'ok':far>0.08?'warn':'fail',chk:far>0.08?'FAR > 0.08 — O₂-LIMITED COMBUSTION':far<=0?'NEGATIVE FAR — COMBUSTION REVERSAL':'✓ STOICHIOMETRICALLY VALID'});
+    }
+
+    // Entropy direction: T across each non-combustion process
+    if(stations){
+      const comp_T0_in=stations['1']?.T0,comp_T0_out=stations['2']?.T0||stations['3']?.T0;
+      if(comp_T0_in&&comp_T0_out){
+        const compOk=comp_T0_out>comp_T0_in;
+        checks.push({lbl:'Compressor ΔT₀',val:(comp_T0_out-comp_T0_in).toFixed(1),unit:'K',ok:compOk?'ok':'fail',chk:compOk?'✓ TEMPERATURE RISE CONFIRMED':'COMPRESSOR COOLS GAS — ENTROPY VIOLATION'});
+      }
+      const T04st=stations['4']?.T0,T0turb_out=stations['5']?.T0||stations['6']?.T0;
+      if(T04st&&T0turb_out){
+        const turbOk=T0turb_out<T04st&&T0turb_out>0;
+        checks.push({lbl:'Turbine ΔT₀',val:T04st&&T0turb_out?(T04st-T0turb_out).toFixed(1):'—',unit:'K drop',ok:turbOk?'ok':T0turb_out<=0?'fail':'warn',chk:T0turb_out<=0?'TURBINE EXIT T₀ ≤ 0 — SOLVER FAILURE':!turbOk?'TURBINE RAISES TEMP — WORK BALANCE ERROR':'✓ TEMPERATURE DROP CONFIRMED'});
+      }
+    }
+
+    // Energy conservation estimate
+    if(inp.mdot&&mdot_f&&thrust!==undefined){
+      const LHV=inp.LHV||45e6;
+      const Wfuel=mdot_f*LHV; // W
+      const Wthrust=thrust*1000*((inp.Ma||0)*Math.sqrt((GAS.props('cold').gamma)*GAS.props('cold').R*(inp.Ta||288)));
+      if(eta_o!==undefined&&eta_o>0&&inp.Ma>0){
+        const etaOk=eta_o>0&&eta_o<0.5;
+        checks.push({lbl:'η Overall',val:eta_o?.toFixed(4),unit:'',ok:etaOk?'ok':eta_o>0.5?'warn':'info',chk:eta_o>0.5?'OVER 50% — UNUSUAL FOR JET ENGINE':eta_o<0?'NEGATIVE — ENERGY CREATION':'✓ PHYSICALLY PLAUSIBLE'});
+      }
+    }
+
+    return checks;
+  },
+
+  // ── RENDER: input diagnostics panel ──
+  render(issues, panelId, iconId, statRowId){
+    const panel=document.getElementById(panelId);
+    const body=document.getElementById(panelId.replace('Panel','Body'));
+    const iconEl=document.getElementById(iconId);
+    const statRow=document.getElementById(statRowId);
+    if(!panel||!body)return;
+
+    panel.style.display='';
+
+    const nFail=issues.filter(i=>i.cls===this.HARD_FAIL).length;
+    const nWarn=issues.filter(i=>i.cls===this.WARNING).length;
+    const nInfo=issues.filter(i=>i.cls===this.INFO||i.cls===this.AUTO_FIX).length;
+
+    // Icon
+    if(iconEl) iconEl.textContent=nFail>0?'🔴':nWarn>0?'🟡':nInfo>0?'🟢':'✅';
+
+    // Stat row
+    if(statRow){
+      statRow.innerHTML='';
+      if(nFail>0) statRow.innerHTML+=`<div class="vstat fail"><span class="vn">${nFail}</span><span>HARD FAIL</span></div>`;
+      if(nWarn>0) statRow.innerHTML+=`<div class="vstat warn"><span class="vn">${nWarn}</span><span>WARNING</span></div>`;
+      if(nInfo>0) statRow.innerHTML+=`<div class="vstat info"><span class="vn">${nInfo}</span><span>INFO</span></div>`;
+      if(nFail===0&&nWarn===0&&nInfo===0) statRow.innerHTML=`<div class="vstat info"><span class="vn">✓</span><span>ALL CLEAR</span></div>`;
+    }
+
+    if(issues.length===0){
+      body.innerHTML=`<div class="vclear">✓ ALL CONSTRAINTS SATISFIED — NO VIOLATIONS DETECTED</div>`;
+      return;
+    }
+
+    const icons={HARD_FAIL:'✗',WARNING:'⚠',INFO:'✓',AUTO_FIX:'→'};
+    const labels={HARD_FAIL:'FAIL',WARNING:'WARN',INFO:'INFO',AUTO_FIX:'AUTO'};
+    body.innerHTML=issues.map(i=>`
+      <div class="vitem ${i.cls}">
+        <div class="vicon">${icons[i.cls]}</div>
+        <div class="vmsg">
+          <div class="vtitle">${i.title}</div>
+          <div class="vdetail">${i.detail}</div>
+          ${i.law?`<div class="vlaw">PHYSICAL BASIS: ${i.law}</div>`:''}
+        </div>
+        <div class="vbadge">${labels[i.cls]}</div>
+      </div>`).join('');
+  },
+
+  // ── RENDER: post-solution panel ──
+  renderPost(checks, gridId, panelId){
+    const panel=document.getElementById(panelId);
+    const grid=document.getElementById(gridId);
+    if(!panel||!grid)return;
+    if(!checks||!checks.length){panel.style.display='none';return;}
+    panel.style.display='';
+    grid.innerHTML=checks.map(c=>`
+      <div class="pvc">
+        <div class="pvl">${c.lbl}</div>
+        <div class="pvv ${c.ok}">${c.val??'—'}</div>
+        ${c.unit?`<div class="pvu">${c.unit}</div>`:''}
+        <div class="pvchk ${c.ok}">${c.chk}</div>
+      </div>`).join('');
+  },
+
+  // ── LIVE FIELD COLORING ──
+  colorField(id, state){
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.classList.remove('v-ok','v-warn','v-fail');
+    if(state)el.classList.add('v-'+state);
+  },
+
+  // ── ENFORCE: block if hard fails ──
+  hasFail(issues){return issues.some(i=>i.cls===this.HARD_FAIL);}
+};
+
+// ═════════ UI CONTROLLER ═════════
+const UI={
+  curEng:'idealTurbojet',
+  init(){
+    document.querySelectorAll('.eb').forEach(b=>b.onclick=()=>this.switchEng(b.dataset.e));
+    document.querySelectorAll('#ltog button').forEach(b=>b.onclick=()=>PROJECT.setCols(+b.dataset.c));
+    document.getElementById('chkI').onchange=e=>{TS.showIso=e.target.checked;TS.draw();};
+    document.getElementById('chkL').onchange=e=>{TS.showLbl=e.target.checked;TS.draw();};
+    document.getElementById('chkS').onchange=e=>{TS.showSta=e.target.checked;TS.draw();};
+    TS.init('tsC','tsTip');this.renderInp();PROJECT.init();
+  },
+  switchEng(e){
+    this.curEng=e;
+    document.querySelectorAll('.eb').forEach(b=>b.classList.toggle('active',b.dataset.e===e));
+    document.getElementById('engTitle').textContent=EC[e].title;
+    this.renderInp();SWEEP.pop(e);
+  },
+  renderInp(){
+    const cfg=EC[this.curEng];
+    document.getElementById('opF').innerHTML=cfg.op.map(f=>`<div class="field"><label><span class="sym">${f.lbl.split(' ')[0]}</span> ${f.lbl.slice(f.lbl.indexOf(' ')+1)}</label><input type="number" id="${f.id}" value="${f.v}" step="${f.s||1}"></div>`).join('');
+    const es=document.getElementById('effSep');es.style.display=cfg.showEff?'':'none';
+    document.getElementById('effF').innerHTML=cfg.showEff?cfg.eff.map(f=>`<div class="field"><label><span class="sym">${f.lbl}</span></label><input type="number" id="${f.id}" value="${f.v}" step="0.01"></div>`).join(''):'';
+    SWEEP.pop(this.curEng);
+    // Attach live validation listeners
+    this._attachLiveValidation();
+  },
+  _liveValidate(){
+    const inp=this.getInp();
+    const issues=VALIDATE.checkStd(inp,this.curEng);
+    VALIDATE.render(issues,'vPanelStd','vIconStd','vStatRowStd');
+    // Color efficiency fields
+    const effs=['eta_i','eta_c','eta_t','eta_n','eta_b','eta_m','eta_fan'];
+    effs.forEach(id=>{
+      const el=document.getElementById(id);if(!el)return;
+      const v=+el.value;
+      if(v<=0||v>1)VALIDATE.colorField(id,'fail');
+      else if(v<0.5)VALIDATE.colorField(id,'warn');
+      else VALIDATE.colorField(id,'ok');
+    });
+    // Color PR
+    const prEl=document.getElementById('PR');
+    if(prEl){const v=+prEl.value;VALIDATE.colorField('PR',v<1?'fail':v>70?'warn':'ok');}
+    const fprEl=document.getElementById('FPR');
+    if(fprEl){const v=+fprEl.value;VALIDATE.colorField('FPR',v<1?'fail':v>3.5?'warn':'ok');}
+    // Color T04
+    const t4El=document.getElementById('T04');
+    if(t4El){const v=+t4El.value;VALIDATE.colorField('T04',v<800||v>2500?'fail':v>2000?'warn':'ok');}
+    // Color Ma
+    const maEl=document.getElementById('Ma');
+    if(maEl){const v=+maEl.value;VALIDATE.colorField('Ma',v<0?'fail':v>5?'warn':'ok');}
+    // Color Ta
+    const taEl=document.getElementById('Ta');
+    if(taEl){const v=+taEl.value;VALIDATE.colorField('Ta',v<50?'fail':v<180?'warn':'ok');}
+    // Color Pa
+    const paEl=document.getElementById('Pa');
+    if(paEl){const v=+paEl.value;VALIDATE.colorField('Pa',v<=0?'fail':v<2?'warn':'ok');}
+  },
+  _attachLiveValidation(){
+    const ids=['Ma','Ta','Pa','mdot','altitude','PR','FPR','BPR','T04','T07','eta_i','eta_c','eta_t','eta_n','eta_b','eta_m','eta_fan','dPb'];
+    ids.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el&&!el._vlBound){el.addEventListener('input',()=>this._liveValidate());el._vlBound=true;}
+    });
+  },
+  getInp(){
+    const cfg=EC[this.curEng],inp={};
+    ['Ma','altitude','Ta','Pa','mdot'].forEach(id=>{const el=document.getElementById(id);if(el)inp[id]=+el.value;});
+    cfg.op.forEach(f=>{const el=document.getElementById(f.id);if(el)inp[f.id]=+el.value;});
+    cfg.eff.forEach(f=>{const el=document.getElementById(f.id);if(el)inp[f.id]=+el.value;});
+    return inp;
+  },
+  loadCfg(cfg){
+    if(!cfg)return;if(cfg.engine!==this.curEng)this.switchEng(cfg.engine);
+    for(const[k,v]of Object.entries(cfg.inputs)){const el=document.getElementById(k);if(el)el.value=v;}
+    if(cfg.result)this._show(cfg.result);else this._clr();
+  },
+  useISA(){const h=+document.getElementById('altitude').value,isa=ATM.at(h);document.getElementById('Ta').value=isa.T.toFixed(2);document.getElementById('Pa').value=(isa.P/1000).toFixed(3);this.flash(`ISA @${h}m: T=${isa.T.toFixed(1)}K P=${(isa.P/1000).toFixed(2)}kPa`);},
+  solve(){
+    const inp=this.getInp();
+    // ── PRE-SOLVE: constraint validation ──
+    const issues=VALIDATE.checkStd(inp,this.curEng);
+    VALIDATE.render(issues,'vPanelStd','vIconStd','vStatRowStd');
+    if(VALIDATE.hasFail(issues)){
+      this._warn('HARD FAIL: '+issues.filter(i=>i.cls===VALIDATE.HARD_FAIL).map(i=>i.title).join(' | ')+' — Solver blocked. Fix constraints first.');
+      document.getElementById('pvPanelStd').style.display='none';
+      return;
+    }
+    try{
+      const r=SOL[EC[this.curEng].solver](inp);
+      this._show(r);TS.set(r,this.curEng);PROJECT._saveCur();PROJECT.cfgs[PROJECT.ai].result=r;PROJECT.render();
+      // ── POST-SOLVE: solution verification ──
+      const postChecks=VALIDATE.checkPost(r,inp,false);
+      VALIDATE.renderPost(postChecks,'pvGridStd','pvPanelStd');
+    }
+    catch(e){this._warn('SOLVER ERROR: '+e.message);console.error(e);}
+  },
+  _show(r){
+    const set=(id,v)=>{const el=document.getElementById(id);if(el){el.textContent=v;el.classList.remove('m');}};
+    const bar=(id,p)=>{const el=document.getElementById(id);if(el)el.style.width=Math.min(100,Math.max(0,p))+'%';};
+    set('kF',r.F_per_m.toFixed(1));bar('bF',r.F_per_m/900*100);
+    set('kT',r.thrust.toFixed(2));bar('bT',r.thrust/600*100);
+    set('kTSFC',r.TSFC.toFixed(4));bar('bTSFC',(1-r.TSFC/.2)*100);
+    set('kMf',r.mdot_f.toFixed(3));bar('bMf',r.mdot_f/15*100);
+    set('kEo',(r.eta_o||0).toFixed(4));bar('bEo',(r.eta_o||0)*100);
+    set('kVe',r.Ve.toFixed(1));bar('bVe',r.Ve/800*100);
+    document.getElementById('rTs').textContent='SOLVED · '+new Date().toLocaleTimeString();
+    const tb=document.querySelector('#staT tbody');tb.innerHTML='';
+    ['a','1','2','3','4','5','6','7','e','eC'].forEach(k=>{const s=r.stations[k];if(!s)return;const l=SL[k]||{num:k,name:'',desc:''};
+      tb.innerHTML+=`<tr><td class="sn"><span class="nm">${l.num}</span>${l.name}<span class="ds">${l.desc}</span></td><td>${s.T0?.toFixed(1)||'—'}</td><td>${(s.P0/1000)?.toFixed(2)||'—'}</td><td>${s.T?.toFixed(1)||'—'}</td><td>${(s.P/1000)?.toFixed(2)||'—'}</td><td>${s.V?.toFixed(1)||'—'}</td></tr>`;});
+    if(r.warnings?.length)this._warn(r.warnings.join(' · '));else{const w=document.getElementById('wBox');w.classList.remove('show');}
+  },
+  _clr(){['kF','kT','kTSFC','kMf','kEo','kVe'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='—';el.classList.add('m');}});document.querySelector('#staT tbody').innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px">AWAITING SOLUTION</td></tr>';TS.set(null);},
+  _warn(msg){const w=document.getElementById('wBox');w.textContent=msg;w.classList.add('show');},
+  flash(msg){const w=document.getElementById('wBox');w.textContent=msg;w.classList.add('show');w.style.borderLeftColor='var(--olive3)';w.style.color='var(--olive3)';setTimeout(()=>{w.classList.remove('show');w.style.borderLeftColor='';w.style.color='';},2500);}
+};
+// ═════════ NASA GAS MODEL ═════════
+const NASA={
+  sp:{N2:{R:296.8,lo:[3.298677,1.40824e-3,-3.96322e-6,5.64152e-9,-2.44485e-12,-1.02090e3,3.95037],hi:[2.92664,1.48798e-3,-5.68476e-7,1.00970e-10,-6.75335e-15,-9.22797e2,5.98052]},O2:{R:259.8,lo:[3.78246,-2.99673e-3,9.84730e-6,-9.68129e-9,3.24373e-12,-1.06394e3,3.65768],hi:[3.66096,6.56366e-4,-1.41149e-7,2.05798e-11,-1.29913e-15,-1.21598e3,3.41536]},CO2:{R:188.9,lo:[2.35677,8.98460e-3,-7.12356e-6,2.45919e-9,-1.43699e-13,-4.83720e4,9.90105],hi:[3.85746,4.41437e-3,-2.21481e-6,5.23490e-10,-4.72084e-14,-4.87591e4,2.27164]},H2O:{R:461.5,lo:[4.19864,-2.03643e-3,6.52040e-6,-5.48797e-9,1.77198e-12,-3.02937e4,-0.84903],hi:[3.03399,2.17692e-3,-1.64073e-7,-9.70419e-11,1.68201e-14,-3.00043e4,4.96677]}},
+  _c(s,T){return T<1000?this.sp[s].lo:this.sp[s].hi;},
+  Cp_s(s,T){const c=this._c(s,T),R=this.sp[s].R;return R*(c[0]+c[1]*T+c[2]*T*T+c[3]*T**3+c[4]*T**4);},
+  h_s(s,T){const c=this._c(s,T),R=this.sp[s].R;return R*T*(c[0]+c[1]*T/2+c[2]*T*T/3+c[3]*T**3/4+c[4]*T**4/5+c[5]/T);},
+  s0_s(s,T){const c=this._c(s,T),R=this.sp[s].R;return R*(c[0]*Math.log(T)+c[1]*T+c[2]*T*T/2+c[3]*T**3/3+c[4]*T**4/4+c[6]);},
+  comp(FAR){const t=1+FAR;return{N2:0.768/t,O2:Math.max(0,0.232-3.42*FAR)/t,CO2:3.16*FAR/t,H2O:1.24*FAR/t};},
+  Cp(T,FAR){const y=this.comp(FAR);return['N2','O2','CO2','H2O'].reduce((s,k)=>s+y[k]*this.Cp_s(k,T),0);},
+  h(T,FAR){const y=this.comp(FAR);return['N2','O2','CO2','H2O'].reduce((s,k)=>s+y[k]*this.h_s(k,T),0);},
+  s0(T,FAR){const y=this.comp(FAR);return['N2','O2','CO2','H2O'].reduce((s,k)=>s+y[k]*this.s0_s(k,T),0);},
+  R(FAR){const y=this.comp(FAR);return['N2','O2','CO2','H2O'].reduce((s,k)=>s+y[k]*this.sp[k].R,0);},
+  gamma(T,FAR){const cp=this.Cp(T,FAR),r=this.R(FAR);return cp/(cp-r);},
+  _newt(fn,dn,tgt,T0=600,mx=40){let T=Math.max(180,Math.min(3200,T0));for(let i=0;i<mx;i++){const dT=(tgt-fn(T))/dn(T);T+=Math.max(-250,Math.min(250,dT));if(Math.abs(dT)<1e-4)return T;}return T;},
+  T_from_h(htgt,FAR,Tg=800){return this._newt(T=>this.h(T,FAR),T=>this.Cp(T,FAR),htgt,Tg);},
+  T_from_s0(stgt,FAR,Tg=800){return this._newt(T=>this.s0(T,FAR),T=>this.Cp(T,FAR)/T,stgt,Tg);},
+  isenT(T1,P1,P2,FAR){return this.T_from_s0(this.s0(T1,FAR)+this.R(FAR)*Math.log(P2/P1),FAR,T1*Math.pow(P2/P1,.28));},
+  polytropicComp(T1,P1,P2,ep,FAR){return this.T_from_s0(this.s0(T1,FAR)+(this.R(FAR)/ep)*Math.log(P2/P1),FAR,T1*Math.pow(P2/P1,.3));},
+  polytropicExp(T1,P1,P2,ep,FAR){return this.T_from_s0(this.s0(T1,FAR)+ep*this.R(FAR)*Math.log(P2/P1),FAR,T1*Math.pow(P2/P1,.28));},
+  FAR_from_T04(T3,T4,LHV,etab=1){let f=0.02;for(let i=0;i<30;i++){const h4=this.h(T4,f),h3=this.h(T3,0),fn=(h4-h3)/(LHV*etab-h4);if(Math.abs(fn-f)<1e-8)return fn;f=fn;}return f;}
+};
+// ═════════ ADVANCED MODULE ═════════
+const ADV={
+  lastRes:null,_tsPts:[],_tsC:null,_tsPx:null,_tsPy:null,
+  _gi(id){return +document.getElementById(id).value;},
+  getInp(){return{Ma:this._gi('aMa'),Ta:this._gi('aTa'),Pa:this._gi('aPa'),mdot:this._gi('aMdot'),BPR:this._gi('aBPR'),FPR:this._gi('aFPR'),PR:this._gi('aPR'),T04:this._gi('aT04'),eta_inlet:this._gi('aEtaI'),eta_fp:this._gi('aEtaFan'),eta_cp:this._gi('aEtaC'),eta_tp:this._gi('aEtaT'),eta_n:this._gi('aEtaN'),eta_b:this._gi('aEtaB'),dPb:this._gi('aDPb'),cool:this._gi('aCool'),LHV:45e6};},
+  useISA(){const h=this._gi('aAlt'),isa=ATM.at(h);document.getElementById('aTa').value=isa.T.toFixed(2);document.getElementById('aPa').value=(isa.P/1000).toFixed(3);this._liveValidate();},
+  _liveValidate(){
+    try{
+      const inp=this.getInp();
+      const issues=VALIDATE.checkAdv(inp);
+      VALIDATE.render(issues,'vPanelAdv','vIconAdv','vStatRowAdv');
+      // Color ADV efficiency fields
+      const advEffs={aEtaI:'eta_inlet',aEtaFan:'eta_fp',aEtaC:'eta_cp',aEtaT:'eta_tp',aEtaN:'eta_n',aEtaB:'eta_b'};
+      Object.keys(advEffs).forEach(id=>{
+        const el=document.getElementById(id);if(!el)return;
+        const v=+el.value;
+        VALIDATE.colorField(id,v<=0||v>1?'fail':v<0.5?'warn':'ok');
+      });
+      const t4=document.getElementById('aT04');
+      if(t4){const v=+t4.value;VALIDATE.colorField('aT04',v<800||v>2500?'fail':v>2000?'warn':'ok');}
+      const cool=document.getElementById('aCool');
+      if(cool){const v=+cool.value;VALIDATE.colorField('aCool',v<0||v>0.4?'fail':v>0.25?'warn':'ok');}
+      const pr=document.getElementById('aPR');
+      if(pr){const v=+pr.value;VALIDATE.colorField('aPR',v<1?'fail':v>70?'warn':'ok');}
+      const fpr=document.getElementById('aFPR');
+      if(fpr){const v=+fpr.value;VALIDATE.colorField('aFPR',v<1?'fail':v>3.5?'warn':'ok');}
+    }catch(e){}
+  },
+  _updGas(Ta,T04){
+    const cpA=NASA.Cp(Ta,0),gA=NASA.gamma(Ta,0);
+    const FAR=0.025,cpH=NASA.Cp(T04,FAR),gH=NASA.gamma(T04,FAR);
+    document.getElementById('grCpA').textContent=cpA.toFixed(1);
+    document.getElementById('grGA').textContent=gA.toFixed(4);
+    document.getElementById('grCpH').textContent=cpH.toFixed(1);
+    document.getElementById('grGH').textContent=gH.toFixed(4);
+  },
+  solve(){
+    const inp=this.getInp();this._updGas(inp.Ta,inp.T04);
+    // ── PRE-SOLVE: constraint validation ──
+    const issues=VALIDATE.checkAdv(inp);
+    VALIDATE.render(issues,'vPanelAdv','vIconAdv','vStatRowAdv');
+    const aWarn=document.getElementById('aWarn');
+    if(VALIDATE.hasFail(issues)){
+      aWarn.textContent='HARD FAIL: '+issues.filter(i=>i.cls===VALIDATE.HARD_FAIL).map(i=>i.title).join(' | ')+' — Solver blocked. Fix constraints first.';
+      aWarn.classList.add('show');
+      document.getElementById('pvPanelAdv').style.display='none';
+      return;
+    }
+    try{
+      const r=this._run(inp);this.lastRes=r;this._showRes(r,inp);this._drawTS(r,inp);
+      // ── POST-SOLVE: solution verification ──
+      const postChecks=VALIDATE.checkPost({...r,F_per_m:r.F_total/inp.mdot,TSFC:r.TSFC,Ve:r.Ve_avg,mdot_f:r.mdot_f,thrust:r.thrust,eta_o:r.eta_o,stations:{1:{T0:r.T01},2:{T0:r.T02},3:{T0:r.T03},4:{T0:r.T04},5:{T0:r.T05m},6:{T0:r.T06}}},inp,true);
+      VALIDATE.renderPost(postChecks,'pvGridAdv','pvPanelAdv');
+    }
+    catch(e){aWarn.textContent='SOLVER ERROR: '+e.message;aWarn.classList.add('show');console.error(e);}
+  },
+  _run(inp){
+    const{Ma,Ta,Pa,mdot,BPR,FPR,PR,T04,eta_inlet,eta_fp,eta_cp,eta_tp,eta_n,eta_b,dPb,cool,LHV}=inp;
+    const PaPa=Pa*1000,R0=NASA.R(0),g0=NASA.gamma(Ta,0);
+    const Va=Ma*Math.sqrt(g0*R0*Ta);
+    const T0a=NASA.T_from_h(NASA.h(Ta,0)+.5*Va*Va,0,Ta);
+    const P0a=PaPa*Math.exp((NASA.s0(T0a,0)-NASA.s0(Ta,0))/R0);
+    const T01=T0a,P01=P0a*eta_inlet;
+    const P02=FPR*P01,T02=NASA.polytropicComp(T01,P01,P02,eta_fp,0);
+    const P03=PR*P01,T03=NASA.polytropicComp(T02,P02,P03,eta_cp,0);
+    const FAR=NASA.FAR_from_T04(T03,T04,LHV,eta_b);
+    const mdot_H=mdot/(BPR+1),mdot_f=mdot_H*FAR;
+    const P04=P03*(1-dPb);
+    const mdot_4=mdot_H+mdot_f;
+    const h_cw=NASA.h(T03,0)-NASA.h(T02,0);
+    const h5t=NASA.h(T04,FAR)-(mdot_H/mdot_4)*h_cw;
+    const T05=NASA.T_from_h(h5t,FAR,T04*.75);
+    const P05=P04*Math.exp((NASA.s0(T05,FAR)-NASA.s0(T04,FAR))/(eta_tp*NASA.R(FAR)));
+    let T05m=T05,P05m=P05,FAR_m=FAR,mdot_5=mdot_4;
+    if(cool>0){const mbl=cool*mdot_H;mdot_5=mdot_4+mbl;FAR_m=mdot_f/mdot_5;const hm=(mdot_4*NASA.h(T05,FAR)+mbl*NASA.h(T03,0))/mdot_5;T05m=NASA.T_from_h(hm,FAR_m,T05);P05m=P05;}
+    const h_fw=(BPR+1)*mdot_H*(NASA.h(T02,0)-NASA.h(T01,0));
+    const h6t=NASA.h(T05m,FAR_m)-h_fw/mdot_5;
+    const T06=NASA.T_from_h(h6t,FAR_m,T05m*.75);
+    const P06=P05m*Math.exp((NASA.s0(T06,FAR_m)-NASA.s0(T05m,FAR_m))/(eta_tp*NASA.R(FAR_m)));
+    const gH=NASA.gamma(.9*T06,FAR_m);
+    const PeHc=P06*Math.pow(1-(1/eta_n)*((gH-1)/(gH+1)),gH/(gH-1));
+    let Pe_H=PaPa>PeHc?PaPa:PeHc,chkH=PaPa<=PeHc;
+    const TeHs=NASA.isenT(T06,P06,Pe_H,FAR_m);
+    const heH=NASA.h(T06,FAR_m)-eta_n*(NASA.h(T06,FAR_m)-NASA.h(TeHs,FAR_m));
+    const Te_H=NASA.T_from_h(heH,FAR_m,TeHs);
+    const Ve_H=Math.sqrt(2*(NASA.h(T06,FAR_m)-NASA.h(Te_H,FAR_m)));
+    const gC=NASA.gamma(.95*T02,0);
+    const PeCc=P02*Math.pow(1-(1/eta_n)*((gC-1)/(gC+1)),gC/(gC-1));
+    let Pe_C=PaPa>PeCc?PaPa:PeCc,chkC=PaPa<=PeCc;
+    const TeCs=NASA.isenT(T02,P02,Pe_C,0);
+    const heC=NASA.h(T02,0)-eta_n*(NASA.h(T02,0)-NASA.h(TeCs,0));
+    const Te_C=NASA.T_from_h(heC,0,TeCs);
+    const Ve_C=Math.sqrt(2*(NASA.h(T02,0)-NASA.h(Te_C,0)));
+    const mdot_C=BPR*mdot_H,RH=NASA.R(FAR_m),RC=NASA.R(0);
+    const Fcm=mdot_5*Ve_H-mdot_H*Va,Fcp=chkH?(Pe_H-PaPa)*mdot_5*RH*Te_H/(Pe_H*Ve_H):0;
+    const Ffm=mdot_C*(Ve_C-Va),Ffp=chkC?(Pe_C-PaPa)*mdot_C*RC*Te_C/(Pe_C*Ve_C):0;
+    const F_core=Fcm+Fcp,F_fan=Ffm+Ffp,F_total=F_core+F_fan,thrust=F_total/1000;
+    const TSFC=mdot_f/F_total*3600,Ve_avg=(Ve_H+BPR*Ve_C)/(BPR+1);
+    const eta_o=Va>0?thrust*1000*Va/(mdot_f*LHV):0;
+    return{Va,T0a,P0a,T01,P01,T02,P02,T03,P03,FAR,T04,P04,T05,P05,T05m,P05m,T06,P06,Te_H,Pe_H,Ve_H,Te_C,Pe_C,Ve_C,mdot_f,mdot_5,F_core,F_fan,F_total,thrust,TSFC,FAR_m,Ve_avg,eta_o,
+      gH_at_T04:NASA.gamma(T04,FAR),Cp_at_T04:NASA.Cp(T04,FAR),chkH,chkC};
+  },
+  _showRes(r,inp){
+    const set=(id,v)=>{const el=document.getElementById(id);if(el){el.textContent=v;el.classList.remove('m');}};
+    set('aKF',(r.F_total/inp.mdot).toFixed(1));set('aKT',r.thrust.toFixed(2));set('aKTS',r.TSFC.toFixed(4));
+    set('aKFR',r.FAR.toFixed(5));set('aKEo',r.eta_o.toFixed(4));set('aKGH',r.gH_at_T04.toFixed(4));
+    document.getElementById('aRTs').textContent='SOLVED · '+new Date().toLocaleTimeString();
+    document.getElementById('aWarn').classList.remove('show');
+    const rows=[
+      {k:'a',T0:r.T0a,P0:r.P0a,T:inp.Ta,P:inp.Pa*1000,Cp:NASA.Cp(inp.Ta,0),g:NASA.gamma(inp.Ta,0),V:r.Va},
+      {k:'1',T0:r.T01,P0:r.P01,T:r.T01,P:r.P01,Cp:NASA.Cp(r.T01,0),g:NASA.gamma(r.T01,0),V:0},
+      {k:'2',T0:r.T02,P0:r.P02,T:r.T02,P:r.P02,Cp:NASA.Cp(r.T02,0),g:NASA.gamma(r.T02,0),V:0},
+      {k:'3',T0:r.T03,P0:r.P03,T:r.T03,P:r.P03,Cp:NASA.Cp(r.T03,0),g:NASA.gamma(r.T03,0),V:0},
+      {k:'4',T0:r.T04,P0:r.P04,T:r.T04,P:r.P04,Cp:r.Cp_at_T04,g:r.gH_at_T04,V:0},
+      {k:'5',T0:r.T05m,P0:r.P05m,T:r.T05m,P:r.P05m,Cp:NASA.Cp(r.T05m,r.FAR_m),g:NASA.gamma(r.T05m,r.FAR_m),V:0},
+      {k:'6',T0:r.T06,P0:r.P06,T:r.T06,P:r.P06,Cp:NASA.Cp(r.T06,r.FAR_m),g:NASA.gamma(r.T06,r.FAR_m),V:0},
+      {k:'e',T0:r.T06,P0:r.P06,T:r.Te_H,P:r.Pe_H,Cp:NASA.Cp(r.Te_H,r.FAR_m),g:NASA.gamma(r.Te_H,r.FAR_m),V:r.Ve_H},
+      {k:'eC',T0:r.T02,P0:r.P02,T:r.Te_C,P:r.Pe_C,Cp:NASA.Cp(r.Te_C,0),g:NASA.gamma(r.Te_C,0),V:r.Ve_C}
+    ];
+    document.querySelector('#aStaT tbody').innerHTML=rows.map(s=>{const l=SL[s.k]||{num:s.k,name:'',desc:''};
+      return`<tr><td class="sn"><span class="nm">${l.num}</span>${l.name}<span class="ds">${l.desc}</span></td><td>${s.T0?.toFixed(1)||'—'}</td><td>${(s.P0/1000)?.toFixed(2)||'—'}</td><td>${s.T?.toFixed(1)||'—'}</td><td>${(s.P/1000)?.toFixed(2)||'—'}</td><td style="color:var(--amber2)">${s.Cp?.toFixed(1)||'—'}</td><td style="color:var(--amber2)">${s.g?.toFixed(4)||'—'}</td><td>${s.V?.toFixed(1)||'—'}</td></tr>`;}).join('');
+  },
+  compareWithBabu(){
+    const ai=this.getInp();
+    const bi={Ma:ai.Ma,Ta:ai.Ta,Pa:ai.Pa,mdot:ai.mdot,BPR:ai.BPR,FPR:ai.FPR,PR:ai.PR,T04:ai.T04,eta_i:ai.eta_inlet,eta_fan:ai.eta_fp,eta_c:ai.eta_cp,eta_t:ai.eta_tp,eta_n:ai.eta_n,eta_b:ai.eta_b,eta_m:0.95,dPb:ai.dPb};
+    let br;try{br=SOL.twinSpoolTurbofan(bi);}catch(e){alert('Babu solver error: '+e.message);return;}
+    if(!this.lastRes){this.solve();if(!this.lastRes)return;}
+    const ar=this.lastRes;
+    document.getElementById('dcP').style.display='';
+    const mets=[{l:'THRUST [kN]',b:br.thrust,a:ar.thrust},{l:'TSFC [kg/h·N]',b:br.TSFC,a:ar.TSFC},{l:'Ve_H [m/s]',b:br.Ve_H||br.Ve,a:ar.Ve_H},{l:'Ve_C [m/s]',b:br.Ve_C,a:ar.Ve_C},{l:'T₀₆ [K]',b:br.stations['6']?.T0,a:ar.T06},{l:'T₀₃ [K]',b:br.stations['3']?.T0,a:ar.T03}];
+    document.getElementById('dcG').innerHTML=mets.map(m=>{if(!m.b||!m.a)return'';
+      const d=((m.a-m.b)/Math.abs(m.b)*100),hi=Math.abs(d)>5?'style="color:var(--amber2)"':'';
+      return`<div class="dcc"><div class="dl">${m.l}</div><div class="db">${m.b.toFixed(2)}</div><div style="font-size:7px;color:var(--text3);margin:1px 0">BABU ↑ · ADV ↓</div><div class="da">${m.a.toFixed(2)}</div><div class="dd2" ${hi}>Δ ${d>0?'+':''}${d.toFixed(1)}%</div></div>`;}).join('');
+  },
+  _drawTS(r,inp){
+    const canvas=document.getElementById('aTsC');
+    const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+    canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+    const W=rect.width,H=rect.height,m={l:60,r:60,t:34,b:48};
+    const Pref=inp.Pa*1000,sRef=NASA.s0(inp.Ta,0)-NASA.R(0)*Math.log(Pref/Pref);
+    const mk=(T,P,FAR,lbl)=>{if(!T)return null;const s=NASA.s0(T,FAR)-NASA.R(FAR)*Math.log(P/Pref)-sRef;return{T,P,FAR,s,lbl};};
+    const core=[mk(inp.Ta,inp.Pa*1000,0,'a'),mk(r.T01,r.P01,0,'1'),mk(r.T02,r.P02,0,'2'),mk(r.T03,r.P03,0,'3'),mk(r.T04,r.P04,r.FAR,'4'),mk(r.T05m,r.P05m,r.FAR_m,'5'),mk(r.T06,r.P06,r.FAR_m,'6'),mk(r.Te_H,r.Pe_H,r.FAR_m,'e')].filter(Boolean);
+    const fan=[mk(r.T02,r.P02,0,'2'),mk(r.Te_C,r.Pe_C,0,'eC')].filter(Boolean);
+    const all=[...core,...fan];
+    const Tmax=Math.max(...all.map(p=>p.T))*1.07,Tmin=Math.min(...all.map(p=>p.T))*.92;
+    const smax=Math.max(...all.map(p=>p.s)),smin=Math.min(...all.map(p=>p.s));
+    const sp2=(smax-smin)*.15,slo=smin-sp2,shi=smax+sp2;
+    const px=s=>m.l+(s-slo)/(shi-slo)*(W-m.l-m.r),py=T=>H-m.b-(T-Tmin)/(Tmax-Tmin)*(H-m.t-m.b);
+    ctx.clearRect(0,0,W,H);
+    // Grid
+    for(let i=0;i<=7;i++){const T=Tmin+(Tmax-Tmin)*i/7,yy=py(T);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(m.l,yy);ctx.lineTo(W-m.r,yy);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='10px "Share Tech Mono",monospace';ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(T.toFixed(0),m.l-4,yy);}
+    for(let i=0;i<=8;i++){const s=slo+(shi-slo)*i/8,xx=px(s);ctx.strokeStyle='rgba(107,124,62,0.45)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(xx,m.t);ctx.lineTo(xx,H-m.b);ctx.stroke();ctx.fillStyle='#8a9a7a';ctx.font='10px "Share Tech Mono",monospace';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(s.toFixed(0),xx,H-m.b+4);}
+    // Axes in amber
+    ctx.strokeStyle='#d4891a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(m.l,m.t);ctx.lineTo(m.l,H-m.b);ctx.lineTo(W-m.r,H-m.b);ctx.stroke();
+    ctx.fillStyle='#d4891a';ctx.font='italic 11px Rajdhani,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText('s  [J/kg·K]  —  NASA s°(T,FAR) − R(FAR)·ln(P/P_ref), ref: station a',(m.l+W-m.r)/2,H-1);
+    ctx.save();ctx.translate(13,(m.t+H-m.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText('T  [K]',0,0);ctx.restore();
+    ctx.fillStyle='rgba(212,137,26,0.5)';ctx.font='bold 9px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='top';
+    ctx.fillText('REAL-GAS · FAR='+r.FAR.toFixed(4)+' · γ(T04)='+r.gH_at_T04.toFixed(4),m.l+4,m.t+4);
+    // Isobars
+    const ci=document.getElementById('aChkI');
+    if(ci&&ci.checked){
+      const seen2=new Set();
+      for(const p of all){const key=Math.round(p.P/300);if(seen2.has(key))continue;seen2.add(key);
+        ctx.strokeStyle='rgba(240,168,48,0.55)';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+        ctx.beginPath();let st2=false;let lastX2=null,lastY2=null;
+        for(let i=0;i<=150;i++){const s=slo+(shi-slo)*i/150;const s0tgt=s+sRef+NASA.R(p.FAR)*Math.log(p.P/Pref);const T=NASA.T_from_s0(s0tgt,p.FAR,800);if(T>=Tmin&&T<=Tmax){if(!st2){ctx.moveTo(px(s),py(T));st2=true;}else ctx.lineTo(px(s),py(T));lastX2=px(s);lastY2=py(T);}}
+        ctx.stroke();ctx.setLineDash([]);
+        if(lastX2!==null){ctx.fillStyle='rgba(240,168,48,0.8)';ctx.font='8px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((p.P/1000).toFixed(0)+'kPa',lastX2+3,lastY2);}
+      }
+    }
+    // Paths
+    const cl=document.getElementById('aChkL'),ccp=document.getElementById('aChkCp');
+    const drawS=(seg,col)=>{
+      ctx.strokeStyle=col;ctx.lineWidth=2.2;
+      for(let i=0;i<seg.length-1;i++){const a=seg[i],b=seg[i+1];
+        const isComb=(a.lbl==='3'&&b.lbl==='4');
+        ctx.beginPath();
+        if(isComb){for(let j=0;j<=32;j++){const frac=j/32,T=a.T+(b.T-a.T)*frac,FAR_j=a.FAR+(b.FAR-a.FAR)*frac;const s=NASA.s0(T,FAR_j)-NASA.R(FAR_j)*Math.log(a.P/Pref)-sRef;if(j===0)ctx.moveTo(px(s),py(T));else ctx.lineTo(px(s),py(T));}}
+        else{ctx.moveTo(px(a.s),py(a.T));ctx.lineTo(px(b.s),py(b.T));}ctx.stroke();}
+      for(const p of seg){
+        ctx.fillStyle=col;ctx.beginPath();ctx.arc(px(p.s),py(p.T),5.5,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#0a0c0a';ctx.beginPath();ctx.arc(px(p.s),py(p.T),2.5,0,Math.PI*2);ctx.fill();
+        if(!cl||cl.checked){const sl2=SL[p.lbl]||{num:p.lbl};ctx.fillStyle='#c8d4b8';ctx.font='bold 11px Orbitron,monospace';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(sl2.num,px(p.s)+7,py(p.T)-12);}
+        if(ccp&&ccp.checked){ctx.fillStyle='rgba(212,137,26,0.8)';ctx.font='8px "Share Tech Mono",monospace';ctx.textAlign='left';ctx.textBaseline='top';const cpv=NASA.Cp(p.T,p.FAR),gv=NASA.gamma(p.T,p.FAR);ctx.fillText(`γ=${gv.toFixed(3)} Cp=${cpv.toFixed(0)}`,px(p.s)+7,py(p.T)+3);}
+        this._tsPts.push({x:px(p.s),y:py(p.T),p});}
+    };
+    this._tsPts=[];this._tsC=canvas;this._tsPx=px;this._tsPy=py;
+    drawS(core,'#d4891a');drawS(fan,'#adb86a');
+    ctx.font='9px "Share Tech Mono",monospace';ctx.textAlign='right';ctx.textBaseline='top';
+    ctx.fillStyle='#d4891a';ctx.fillText('● CORE (real-gas)',W-m.r-3,m.t+4);
+    ctx.fillStyle='#adb86a';ctx.fillText('● FAN (real-gas)',W-m.r-3,m.t+17);
+    canvas.onmousemove=e=>this._hov(e);
+    canvas.onmouseleave=()=>{document.getElementById('aTsTip').style.display='none';};
+  },
+  _hov(e){
+    const r=this._tsC.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+    let nearest=null,d2min=Infinity;
+    for(const p of this._tsPts){const d2=(p.x-mx)**2+(p.y-my)**2;if(d2<d2min){d2min=d2;nearest=p;}}
+    const tip=document.getElementById('aTsTip');
+    if(nearest&&d2min<300){
+      const l=SL[nearest.p.lbl]||{num:nearest.p.lbl,name:'',desc:''};
+      tip.innerHTML=`<div class="th">STA ${l.num} — ${l.name}</div>
+        <div class="tr"><span>T static</span><span>${nearest.p.T.toFixed(1)} K</span></div>
+        <div class="tr"><span>P static</span><span>${(nearest.p.P/1000).toFixed(2)} kPa</span></div>
+        <div class="tr"><span>s (NASA)</span><span>${nearest.p.s.toFixed(1)} J/kg·K</span></div>
+        <div class="tr"><span>FAR</span><span>${nearest.p.FAR.toFixed(5)}</span></div>
+        <div class="tr"><span>Cp(T,FAR)</span><span>${NASA.Cp(nearest.p.T,nearest.p.FAR).toFixed(1)} J/kg·K</span></div>
+        <div class="tr"><span>γ(T,FAR)</span><span>${NASA.gamma(nearest.p.T,nearest.p.FAR).toFixed(4)}</span></div>`;
+      tip.style.display='block';tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top-15)+'px';
+    }else tip.style.display='none';
+  }
+};
+// ═════════ BOOT ═════════
+window.addEventListener('DOMContentLoaded',()=>{
+  UI.init();
+  ADV._updGas(288,1500);
+  // Live gas display + ADV validation
+  const advInputIds=['aMa','aTa','aPa','aMdot','aBPR','aFPR','aPR','aT04','aEtaI','aEtaFan','aEtaC','aEtaT','aEtaN','aEtaB','aDPb','aCool'];
+  advInputIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('input',()=>{
+      ADV._updGas(+document.getElementById('aTa').value,+document.getElementById('aT04').value);
+      ADV._liveValidate();
+    });
+  });
+  ADV._liveValidate();
+  UI._liveValidate();
+});
+
+</script></body></html>
